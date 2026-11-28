@@ -351,6 +351,13 @@ header .sync{display:inline;font-weight:500;letter-spacing:0}
 #nav button[data-tab="interes"]{position:relative}
 .nav-new{position:absolute;top:-6px;right:-4px;background:var(--bad);color:#fff;font-size:9px;font-weight:700;line-height:1;letter-spacing:.3px;text-transform:uppercase;padding:3px 5px;border-radius:999px;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 @media (max-width:600px){.nav-new{top:1px;right:auto;left:calc(50% + 4px)}}
+
+/* Barra inferior del móvil: pegada abajo y opaca (no se ve la app por debajo) */
+@media (max-width:600px){
+  nav,:root[data-theme="light"] nav{left:0!important;right:0!important;bottom:0!important;border-radius:18px 18px 0 0!important;padding:6px 4px calc(4px + env(safe-area-inset-bottom,0px))!important;background:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;border-top:1px solid var(--line)!important;box-shadow:0 -6px 18px rgba(0,0,0,.18)!important;grid-template-columns:repeat(var(--ncols,5),minmax(0,1fr))!important;gap:0!important}
+  nav button{min-width:0;padding:6px 1px!important;font-size:10px!important;border-radius:14px!important}
+  main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
 </style>
 </head>
 <body>
@@ -1399,7 +1406,7 @@ invPane(['cartera','watch','conectar'].includes(store.get('mis-gastos-invtab'))?
 (function(){const nav=$('#nav'),hdr=nav.parentNode,av=$('#avatar'),mq=matchMedia('(max-width:600px)');
   const place=()=>{if(mq.matches){if(nav.parentNode!==document.body)document.body.appendChild(nav)}else if(nav.parentNode!==hdr)hdr.appendChild(nav)};
   place();mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place)})();
-const APP_V='98';$('#ver').textContent='v'+APP_V;
+const APP_V='99';$('#ver').textContent='v'+APP_V;
 $('#a-pass-eye').onclick=e=>{const i=$('#a-pass'),b=e.currentTarget,on=i.type==='password';i.type=on?'text':'password';b.classList.toggle('on',on);b.dataset.it=on?'hide_pass':'show_pass';b.title=b.ariaLabel=t(b.dataset.it);i.focus()};
 /* ---------- Avisos de pagos (notificaciones push) ---------- */
 const PUSH_API='https://personal-balance-web-778378922815.europe-west1.run.app/api/push/';
