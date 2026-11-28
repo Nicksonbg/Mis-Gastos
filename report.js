@@ -174,9 +174,16 @@
     var timed = new Promise(function (res) { setTimeout(function () { res("__timeout__"); }, 10000); });
     return Promise.race([work, timed]).then(function (r) {
       restore();
-      return (typeof r === "string" && r.indexOf("data:") === 0) ? r : null;
-    }).catch(function () { restore(); return null; });
+      if (typeof r === "string" && r.indexOf("data:") === 0) { lastCapErr = ""; return r; }
+      lastCapErr = (r === "__timeout__") ? "timeout 10s" : "vacío";
+      return null;
+    }).catch(function (e) {
+      restore();
+      lastCapErr = e ? ((e.name || "Error") + ": " + (e.message || e)) : "error";
+      return null;
+    });
   }
+  var lastCapErr = "";
 
   var dlg, ov, foto = null;
   function buildUI() {
@@ -254,7 +261,7 @@
         capture().then(function (dataURL) {
           dlg.showModal();
           dlg.querySelector("#pb-rep-txt").value = saved;
-          if (!dataURL) { setShotBtn(TX.shot, false); note.textContent = TX.nocap; return; }
+          if (!dataURL) { setShotBtn(TX.shot, false); note.textContent = TX.nocap + (lastCapErr ? " [" + lastCapErr + "]" : ""); return; }
           foto = dataURL;
           showPreview(dataURL);
           setShotBtn(TX.reshot, false);
