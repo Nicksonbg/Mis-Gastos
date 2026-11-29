@@ -26,7 +26,7 @@ from store import DEV, store
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 12 * 1024 * 1024  # fotos y copias de seguridad
 
-APP_VERSION = "web-83"
+APP_VERSION = "web-84"
 FB_CFG = {
     "apiKey": "AIzaSyDCJX-0ByjCWV-mtH-WNop5-6wVF76JBAs",
     "authDomain": "personal-balance-dccca.firebaseapp.com",
@@ -1520,8 +1520,10 @@ def _save_mensaje(user, data):
     texto = str(data.get("texto") or "").strip()[:3000]
     if not texto:
         return "msg_vacio"
+    secs = data.get("secciones")
+    secs = [str(s).strip()[:40] for s in secs][:12] if isinstance(secs, list) else []
     doc = {"uid": user["uid"], "email": user.get("email", ""), "nombre": user.get("name", "") or "",
-           "texto": texto, "foto": _encode_captura(data.get("foto") or ""),
+           "texto": texto, "foto": _encode_captura(data.get("foto") or ""), "secciones": secs,
            "plat": str(data.get("plat") or "")[:20], "version": str(data.get("version") or APP_VERSION)[:20],
            "idioma": str(data.get("lang") or cur_lang())[:5], "fecha": now_iso(), "resuelto": False}
     return None if store.add_mensaje(doc) else "msg_fallo"
