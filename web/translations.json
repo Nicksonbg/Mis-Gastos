@@ -1878,5 +1878,170 @@
     "No se pudo analizar. Inténtalo de nuevo.",
     "Couldn't analyze. Try again.",
     "Неуспешен анализ. Опитай пак."
+  ],
+  "tab_interes": [
+    "Interés",
+    "Interest",
+    "Лихва"
+  ],
+  "ic_t_sim": [
+    "¿Cuánto tendré?",
+    "How much will I have?",
+    "Колко ще имам?"
+  ],
+  "ic_t_meta": [
+    "Quiero llegar a…",
+    "I want to reach…",
+    "Искам да стигна до…"
+  ],
+  "ic_hint": [
+    "Mueve las barras y mira cómo crece tu dinero con el tiempo.",
+    "Move the sliders and see how your money grows over time.",
+    "Премести плъзгачите и виж как растат парите ти с времето."
+  ],
+  "ic_mes": [
+    "Ahorro al mes",
+    "Saving per month",
+    "Спестявания на месец"
+  ],
+  "ic_anos": [
+    "Durante",
+    "For",
+    "В продължение на"
+  ],
+  "ic_tengo": [
+    "Ya tengo invertido",
+    "Already invested",
+    "Вече инвестирани"
+  ],
+  "ic_de_inv": [
+    "de tus inversiones",
+    "from your investments",
+    "от инвестициите ти"
+  ],
+  "ic_riesgo": [
+    "¿Cuánto riesgo?",
+    "How much risk?",
+    "Колко риск?"
+  ],
+  "ic_r1": [
+    "Prudente",
+    "Cautious",
+    "Предпазлив"
+  ],
+  "ic_r2": [
+    "Equilibrado",
+    "Balanced",
+    "Балансиран"
+  ],
+  "ic_r3": [
+    "Atrevido",
+    "Bold",
+    "Смел"
+  ],
+  "ic_pct": [
+    "{x} %/año",
+    "{x}%/yr",
+    "{x} %/год."
+  ],
+  "ic_n1": [
+    "{n} año",
+    "{n} year",
+    "{n} година"
+  ],
+  "ic_nn": [
+    "{n} años",
+    "{n} years",
+    "{n} години"
+  ],
+  "ic_tendras": [
+    "Tendrás en {y}",
+    "In {y} you'll have",
+    "След {y} ще имаш"
+  ],
+  "ic_hoy_suf": [
+    " (en euros de hoy)",
+    " (in today's euros)",
+    " (в днешни евро)"
+  ],
+  "ic_tu": [
+    "Tú pusiste",
+    "You put in",
+    "Ти вложи"
+  ],
+  "ic_int": [
+    "El interés puso",
+    "Interest added",
+    "Лихвата добави"
+  ],
+  "ic_real": [
+    "Ver en euros de hoy (sin la subida de precios)",
+    "Show in today's euros (without price rises)",
+    "Покажи в днешни евро (без поскъпването)"
+  ],
+  "ic_hoy": [
+    "Hoy",
+    "Today",
+    "Днес"
+  ],
+  "ic_ano": [
+    "Año {n}",
+    "Year {n}",
+    "Година {n}"
+  ],
+  "ic_wait": [
+    "⏳ Si empiezas <b>dentro de 5 años</b>, tendrás <b>{x}</b> menos.",
+    "⏳ If you start <b>5 years from now</b>, you'll have <b>{x}</b> less.",
+    "⏳ Ако започнеш <b>след 5 години</b>, ще имаш <b>{x}</b> по-малко."
+  ],
+  "ic_avanzado": [
+    "Avanzado",
+    "Advanced",
+    "Разширени"
+  ],
+  "ic_com": [
+    "Comisión del fondo",
+    "Fund fee",
+    "Такса на фонда"
+  ],
+  "ic_com_cost": [
+    "Esta comisión te cuesta <b>{x}</b> en {y}.",
+    "This fee costs you <b>{x}</b> over {y}.",
+    "Тази такса ти струва <b>{x}</b> за {y}."
+  ],
+  "ic_sube": [
+    "Subo mi ahorro cada año",
+    "I raise my saving each year",
+    "Увеличавам спестяванията всяка година"
+  ],
+  "ic_quiero": [
+    "Quiero tener",
+    "I want to have",
+    "Искам да имам"
+  ],
+  "ic_en": [
+    "En",
+    "In",
+    "За"
+  ],
+  "ic_necesitas": [
+    "Necesitas ahorrar al mes",
+    "You need to save per month",
+    "Трябва да спестяваш на месец"
+  ],
+  "ic_falta": [
+    "En la simulación ahorras {a} al mes: te faltarían <b>{b}</b> más cada mes.",
+    "In the simulation you save {a} a month: you'd need <b>{b}</b> more each month.",
+    "В симулацията спестяваш {a} на месец: ще ти трябват още <b>{b}</b> всеки месец."
+  ],
+  "ic_llegas": [
+    "¡Con {a} al mes ya llegas! 🎉",
+    "With {a} a month you already get there! 🎉",
+    "С {a} на месец вече стигаш! 🎉"
+  ],
+  "ic_aviso": [
+    "Es una simulación, no una promesa. La rentabilidad real cambia cada año.",
+    "This is a simulation, not a promise. Real returns change every year.",
+    "Това е симулация, не обещание. Реалната доходност се променя всяка година."
   ]
 }

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block main %}
+<style>
+.utabs{display:flex;gap:24px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 0 14px;scrollbar-width:none}
+.utabs::-webkit-scrollbar{display:none}
+.utabs button{flex:0 0 auto;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:10px 0;font:inherit;font-size:16px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.utabs button.on{color:var(--text);font-weight:700;border-bottom-color:var(--text)}
+.ic-hint{background:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.ic-hint b{color:var(--accent)}
+.ic-row{margin:4px 0 14px}.ic-row:first-of-type{margin-top:14px}.ic-row:last-child{margin-bottom:2px}
+.ic-row input[type=range]{width:100%;accent-color:var(--accent)}
+.ic-lab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;color:var(--muted);margin-bottom:6px}
+.ic-val{font-family:ui-monospace,monospace;color:var(--text);font-size:16px;white-space:nowrap}
+.ic-src{font-size:11px;color:var(--accent);font-weight:600;margin-left:6px}
+.ic-chips{display:flex;gap:6px}
+.ic-chips button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:8px 4px;font:inherit;font-size:13px;cursor:pointer;line-height:1.25}
+.ic-chips button small{display:block;color:var(--muted);font-family:ui-monospace,monospace}
+.ic-chips button.on{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.ic-big{text-align:center;padding:18px 14px}
+.ic-big .k{font-size:13px;color:var(--muted)}
+.ic-big .n{font-family:ui-monospace,monospace;font-size:36px;font-weight:500;letter-spacing:-1px;margin:2px 0 12px;font-variant-numeric:tabular-nums}
+.ic-bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--line)}
+.ic-bar i{display:block;height:100%;transition:width .25s}
+.ic-leg{display:flex;justify-content:space-between;font-size:13px;margin-top:8px;text-align:left;gap:10px}
+.ic-leg>span{display:flex;gap:6px;align-items:flex-start}
+.ic-dot{width:10px;height:10px;border-radius:3px;margin-top:4px;flex:none}
+.ic-leg b{font-family:ui-monospace,monospace;font-weight:500;display:block}
+.ic-switch{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.ic-switch input{accent-color:var(--accent);width:16px;height:16px}
+.ic-wait{background:var(--warn-soft);border-color:transparent}.ic-wait b{color:var(--warn)}
+.ic-cost{background:var(--bad-soft);border-radius:10px;padding:10px 12px;font-size:14px}
+.ic-cost b{color:var(--bad);font-family:ui-monospace,monospace;font-weight:500}
+.ic-num{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:10px;padding:10px 12px;font-family:ui-monospace,monospace;font-size:18px}
+#ic-chart text{fill:var(--muted);font-size:11px}
+</style>
+<section id="tab-interes">
+  <div class="utabs" id="ic-seg"><button type="button" class="on" data-ic="sim">{{ t('ic_t_sim') }}</button><button type="button" data-ic="meta">{{ t('ic_t_meta') }}</button></div>
+  <div id="ic-sim">
+    <div class="ic-hint" id="ic-hint"></div>
+    <div class="card">
+      <div class="ic-row"><div class="ic-lab"><span>{{ t('ic_mes') }}</span><span class="ic-val" id="ic-vm"></span></div><input type="range" id="ic-m" min="0" max="3000" step="10"></div>
+      <div class="ic-row"><div class="ic-lab"><span>{{ t('ic_anos') }}</span><span class="ic-val" id="ic-vy"></span></div><input type="range" id="ic-y" min="1" max="50" step="1"></div>
+      <div class="ic-row"><div class="ic-lab"><span>{{ t('ic_tengo') }}</span><span><span class="ic-val" id="ic-vp"></span><span class="ic-src" id="ic-sp">{{ t('ic_de_inv') }}</span></span></div><input type="range" id="ic-p" min="0" max="200000" step="100"></div>
+      <div class="ic-row"><div class="ic-lab"><span>{{ t('ic_riesgo') }}</span></div><div class="ic-chips" id="ic-risk"></div></div>
+    </div>
+    <div class="card ic-big">
+      <div class="k" id="ic-bigk"></div>
+      <div class="n" id="ic-big"></div>
+      <div class="ic-bar"><i id="ic-b1" style="background:var(--c2)"></i><i id="ic-b2" style="background:var(--accent)"></i></div>
+      <div class="ic-leg">
+        <span><i class="ic-dot" style="background:var(--c2)"></i><span><span>{{ t('ic_tu') }} </span><b id="ic-l1"></b></span></span>
+        <span><i class="ic-dot" style="background:var(--accent)"></i><span><span>{{ t('ic_int') }} </span><b id="ic-l2"></b></span></span>
+      </div>
+      <label class="ic-switch"><input type="checkbox" id="ic-real"> <span>{{ t('ic_real') }}</span></label>
+    </div>
+    <div class="card"><svg id="ic-chart" viewBox="0 0 360 150" width="100%" role="img" aria-label="{{ t('ic_t_sim') }}"></svg></div>
+    <div class="card ic-wait hidden" id="ic-wait"></div>
+    <div class="card"><details>
+      <summary>{{ t('ic_avanzado') }}</summary>
+      <div class="ic-row"><div class="ic-lab"><span>{{ t('ic_com') }}</span><span class="ic-val" id="ic-vf"></span></div><input type="range" id="ic-f" min="0" max="2" step="0.05"></div>
+      <div class="ic-cost hidden" id="ic-fc"></div>
+      <div class="ic-row" style="margin-top:14px"><div class="ic-lab"><span>{{ t('ic_sube') }}</span><span class="ic-val" id="ic-vu"></span></div><input type="range" id="ic-u" min="0" max="10" step="0.5"></div>
+    </details></div>
+  </div>
+  <div id="ic-meta" class="hidden">
+    <div class="card">
+      <div class="ic-row"><div class="ic-lab"><span>{{ t('ic_quiero') }}</span></div><input class="ic-num" id="ic-gt" inputmode="numeric"></div>
+      <div class="ic-row"><div class="ic-lab"><span>{{ t('ic_en') }}</span><span class="ic-val" id="ic-vgy"></span></div><input type="range" id="ic-gy" min="1" max="50"></div>
+      <div class="ic-row"><div class="ic-lab"><span>{{ t('ic_riesgo') }}</span></div><div class="ic-chips" id="ic-risk2"></div></div>
+    </div>
+    <div class="card ic-big">
+      <div class="k">{{ t('ic_necesitas') }}</div>
+      <div class="n" id="ic-gr"></div>
+      <div id="ic-gmsg" style="font-size:14px"></div>
+    </div>
+  </div>
+  <p class="muted small" style="text-align:center;margin-top:4px">{{ t('ic_aviso') }}</p>
+</section>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const T={r1:{{ t('ic_r1')|tojson }},r2:{{ t('ic_r2')|tojson }},r3:{{ t('ic_r3')|tojson }},pct:{{ t('ic_pct')|tojson }},n1:{{ t('ic_n1')|tojson }},nn:{{ t('ic_nn')|tojson }},tendras:{{ t('ic_tendras')|tojson }},hoy_suf:{{ t('ic_hoy_suf')|tojson }},hoy:{{ t('ic_hoy')|tojson }},ano:{{ t('ic_ano')|tojson }},wait:{{ t('ic_wait')|tojson }},com_cost:{{ t('ic_com_cost')|tojson }},falta:{{ t('ic_falta')|tojson }},llegas:{{ t('ic_llegas')|tojson }},hint:{{ t('ic_hint')|tojson }}};
+  const LOC={{ loc|tojson }};
+  const sub=(s,o)=>{for(const k in o)s=String(s).replace('{'+k+'}',o[k]);return s};
+  const IC_INFL=0.02,IC_RATES=[0.03,0.06,0.08],KEY='pb-ic-web';
+  let IC={m:200,y:20,p:0,r:1,f:0,u:0,real:false,gt:100000,gy:15,r2:1,tab:'sim'};
+  try{IC=Object.assign(IC,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(IC))}catch(e){}};
+  const eur=v=>new Intl.NumberFormat(LOC,{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(Math.round(+v||0));
+  const pct=v=>new Intl.NumberFormat(LOC,{maximumFractionDigits:2}).format(v);
+  const years=n=>sub(n===1?T.n1:T.nn,{n});
+  const rlabels=[T.r1,T.r2,T.r3];
+  function sim({m,y,p,r,fee=0,up=0}){const i=Math.pow(1+r-fee,1/12)-1;let bal=p,put=p,cuota=m;const s=[{bal,put}];for(let a=1;a<=y;a++){for(let k=0;k<12;k++){bal=bal*(1+i)+cuota;put+=cuota}s.push({bal,put});cuota*=1+up}return{bal,put,serie:s}}
+  function chips(id,sel){$('#'+id).innerHTML=IC_RATES.map((r,k)=>`<button type="button" data-k="${k}" class="${k===sel?'on':''}">${rlabels[k]}<small>${sub(T.pct,{x:pct(r*100)})}</small></button>`).join('')}
+  function chart(serie,real){const W=360,H=150,L=4,B=18,Tp=8,n=serie.length-1,def=(v,a)=>real?v/Math.pow(1+IC_INFL,a):v;
+    const max=Math.max(...serie.map((s,a)=>def(s.bal,a)))||1,x=a=>L+(W-L-4)*a/n,yv=v=>Tp+(H-B-Tp)*(1-v/max);
+    const pts=k=>serie.map((s,a)=>`${x(a).toFixed(1)},${yv(def(s[k],a)).toFixed(1)}`).join(' L');
+    const area=k=>`M${x(0)},${H-B} L${pts(k)} L${x(n)},${H-B} Z`;
+    $('#ic-chart').innerHTML=`<path d="${area('bal')}" fill="var(--accent)" opacity=".85"/><path d="${area('put')}" fill="var(--c2)"/><line x1="${L}" x2="${W-4}" y1="${H-B}" y2="${H-B}" stroke="var(--line)"/><text x="${L}" y="${H-4}">${T.hoy}</text><text x="${W-4}" y="${H-4}" text-anchor="end">${sub(T.ano,{n})}</text>`}
+  function render(){
+    $('#ic-m').value=IC.m;$('#ic-y').value=IC.y;$('#ic-p').max=Math.max(200000,Math.ceil((IC.p||0)/10000)*10000);$('#ic-p').value=IC.p;
+    $('#ic-f').value=IC.f;$('#ic-u').value=IC.u;$('#ic-real').checked=IC.real;$('#ic-gy').value=IC.gy;
+    if(document.activeElement!==$('#ic-gt'))$('#ic-gt').value=new Intl.NumberFormat(LOC).format(IC.gt);
+    chips('ic-risk',IC.r);chips('ic-risk2',IC.r2);
+    document.querySelectorAll('#ic-seg button').forEach(b=>b.classList.toggle('on',b.dataset.ic===IC.tab));
+    $('#ic-sim').classList.toggle('hidden',IC.tab!=='sim');$('#ic-meta').classList.toggle('hidden',IC.tab!=='meta');
+    $('#ic-hint').innerHTML=T.hint;$('#ic-sp').style.display='none';
+    const m=IC.m,y=IC.y,p=IC.p||0,r=IC_RATES[IC.r],fee=IC.f/100,up=IC.u/100,real=IC.real;
+    $('#ic-vm').textContent=eur(m);$('#ic-vy').textContent=years(y);$('#ic-vp').textContent=eur(p);
+    $('#ic-vf').textContent=pct(IC.f)+' %';$('#ic-vu').textContent=pct(IC.u)+' %';
+    const s=sim({m,y,p,r,fee,up}),k=real?1/Math.pow(1+IC_INFL,y):1,tot=s.bal*k,put=Math.min(s.put*k,tot),gain=Math.max(tot-put,0);
+    $('#ic-bigk').textContent=sub(T.tendras,{y:years(y)})+(real?T.hoy_suf:'');
+    $('#ic-big').textContent=eur(tot);$('#ic-l1').textContent=eur(put);$('#ic-l2').textContent=eur(gain);
+    $('#ic-b1').style.width=(tot?100*put/tot:0)+'%';$('#ic-b2').style.width=(tot?100*gain/tot:0)+'%';
+    chart(s.serie,real);
+    const w=$('#ic-wait');if(y>5){const late=sim({m,y:y-5,p,r,fee,up});w.innerHTML=sub(T.wait,{x:eur((s.bal-late.bal)*k)});w.classList.remove('hidden')}else w.classList.add('hidden');
+    const fc=$('#ic-fc');if(fee>0){const sin=sim({m,y,p,r,fee:0,up});fc.innerHTML=sub(T.com_cost,{x:eur((sin.bal-s.bal)*k),y:years(y)});fc.classList.remove('hidden')}else fc.classList.add('hidden');
+    const gy=IC.gy,i2=Math.pow(1+IC_RATES[IC.r2],1/12)-1,f2=Math.pow(1+i2,gy*12),need=Math.max((IC.gt-p*f2)*i2/(f2-1),0);
+    $('#ic-vgy').textContent=years(gy);$('#ic-gr').textContent=eur(need);
+    $('#ic-gmsg').innerHTML=need>m?sub(T.falta,{a:eur(m),b:eur(need-m)}):sub(T.llegas,{a:eur(m)});
+  }
+  const set=(k,v)=>{IC[k]=v;save();render()};
+  [['ic-m','m'],['ic-y','y'],['ic-f','f'],['ic-u','u'],['ic-gy','gy']].forEach(([id,k])=>$('#'+id).addEventListener('input',e=>set(k,+e.target.value)));
+  $('#ic-p').addEventListener('input',e=>set('p',+e.target.value));
+  $('#ic-real').addEventListener('change',e=>set('real',e.target.checked));
+  $('#ic-gt').addEventListener('input',e=>{IC.gt=+(e.target.value.replace(/\D/g,''))||0;save();render()});
+  $('#ic-gt').addEventListener('blur',render);
+  $('#ic-risk').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set('r',+b.dataset.k)});
+  $('#ic-risk2').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set('r2',+b.dataset.k)});
+  $('#ic-seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set('tab',b.dataset.ic)});
+  render();
+})();
+</script>
+{% endblock %}

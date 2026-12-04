@@ -26,7 +26,7 @@ from store import DEV, store
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 12 * 1024 * 1024  # fotos y copias de seguridad
 
-APP_VERSION = "web-85"
+APP_VERSION = "web-86"
 FB_CFG = {
     "apiKey": "AIzaSyDCJX-0ByjCWV-mtH-WNop5-6wVF76JBAs",
     "authDomain": "personal-balance-dccca.firebaseapp.com",
@@ -720,6 +720,14 @@ def loan_aldia():
 def datos():
     load()
     return render_template("datos.html", **ctx("datos", test=DEV or calc.is_test_email(g.user.get("email"))))
+
+
+@app.get("/interes")
+@login_required
+def interes():
+    load()
+    loc = {"es": "es-ES", "en": "en-GB", "bg": "bg-BG"}.get(cur_lang(), "es-ES")
+    return render_template("interes.html", **ctx("interes", loc=loc))
 
 
 @app.get("/datos/export")
