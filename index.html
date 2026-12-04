@@ -1527,7 +1527,7 @@ invPane(['cartera','watch','conectar'].includes(store.get('mis-gastos-invtab'))?
 (function(){const nav=$('#nav'),hdr=nav.parentNode,av=$('#avatar'),mq=matchMedia('(max-width:600px)');
   const place=()=>{if(mq.matches){if(nav.parentNode!==document.body)document.body.appendChild(nav)}else if(nav.parentNode!==hdr)hdr.appendChild(nav)};
   place();mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place)})();
-const APP_V='106';$('#ver').textContent='v'+APP_V;
+const APP_V='107';$('#ver').textContent='v'+APP_V;
 $('#a-pass-eye').onclick=e=>{const i=$('#a-pass'),b=e.currentTarget,on=i.type==='password';i.type=on?'text':'password';b.classList.toggle('on',on);b.dataset.it=on?'hide_pass':'show_pass';b.title=b.ariaLabel=t(b.dataset.it);i.focus()};
 /* ---------- Avisos de pagos (notificaciones push) ---------- */
 const PUSH_API='https://personal-balance-web-778378922815.europe-west1.run.app/api/push/';
@@ -1589,7 +1589,11 @@ function ibkrAuto(){if(!curUid||store.get(ibkrKey())!=='1'||!navigator.onLine)re
 async function fnCall(name,data){if(!fb||!curUid||!cloudMode)throw new Error(t('ibkr_need'));
   if(!fb.Fn){fb.Fn=await import(FB_BASE+'firebase-functions.js');fb.fns=fb.Fn.getFunctions(fb.app,'europe-west1')}
   return (await fb.Fn.httpsCallable(fb.fns,name)(data||{})).data}
-function ibkrUi(){const on=curUid&&store.get(ibkrKey())==='1';$('#ibkr-form').classList.toggle('hidden',!!on);$('#ibkr-on').classList.toggle('hidden',!on);if(on)ibkrLast()}
+function ibkrUi(){
+  // Si en la cuenta ya hay posiciones de IBKR (sincronizadas desde otro dispositivo),
+  // marcar como conectado aquí también, para no pedir reconectar en el PC.
+  if(curUid&&store.get(ibkrKey())!=='1'&&(S.inversiones||[]).some(i=>i.fuente==='ibkr'))store.set(ibkrKey(),'1');
+  const on=curUid&&store.get(ibkrKey())==='1';$('#ibkr-form').classList.toggle('hidden',!!on);$('#ibkr-on').classList.toggle('hidden',!on);if(on)ibkrLast()}
 const ibkrMsg=(m,bad)=>{const e=$('#ibkr-msg');e.textContent=m||'';e.style.color=bad?'var(--bad)':''};
 async function ibkrPull(){
   const d=await fnCall('ibkrSync');await getFx().catch(()=>{});
@@ -1667,7 +1671,7 @@ function icRender(){if(!$('#tab-interes'))return;
 const NEW_IC_KEY='mis-gastos-visto-interes';
 (function(){const b=$('#nav-new-interes');if(b&&!store.get(NEW_IC_KEY))b.classList.remove('hidden')})();
 function showTab(n){document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===n));
-  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='tab-'+n));window.scrollTo(0,0);if(n==='perfil'){refreshVerified();pmLoad();opAdmin()}if(n==='interes'){try{icRender()}catch(e){}store.set(NEW_IC_KEY,'1');const nb=$('#nav-new-interes');if(nb)nb.classList.add('hidden')}if(n==='inversiones'){startPx();ibkrUi();ibkrAuto()}else stopPx();if(n==='admin'){try{admLoad()}catch(e){}}}
+  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='tab-'+n));window.scrollTo(0,0);if(n==='perfil'){refreshVerified();pmLoad();opAdmin()}if(n==='interes'){try{icRender()}catch(e){}store.set(NEW_IC_KEY,'1');const nb=$('#nav-new-interes');if(nb)nb.classList.add('hidden')}if(n==='inversiones'){startPx();ibkrUi();ibkrAuto()}else stopPx();const _al=$('#alerts');if(_al)_al.style.display=(n==='admin')?'none':'';if(n==='admin'){try{admLoad()}catch(e){}}}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='nav-admin'){showTab('admin');return}showTab(b.dataset.tab)});
 $('#avatar').onclick=()=>showTab('perfil');
 
