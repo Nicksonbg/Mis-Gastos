@@ -26,7 +26,7 @@ from store import DEV, store
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 12 * 1024 * 1024  # fotos y copias de seguridad
 
-APP_VERSION = "web-86"
+APP_VERSION = "web-87"
 FB_CFG = {
     "apiKey": "AIzaSyDCJX-0ByjCWV-mtH-WNop5-6wVF76JBAs",
     "authDomain": "personal-balance-dccca.firebaseapp.com",
@@ -1819,6 +1819,135 @@ def panel_user(uid):
            "n_prest": len(S.get("prestamos", [])),
            "n_pres": len(S.get("presupuestos", [])), "n_inv": len(S.get("inversiones", []))}
     return render_template("panel_user.html", **ctx("admin", cuenta=cuenta, uso=uso))
+
+
+def _admin_api():
+    """El usuario si es admin (por token Bearer); si no, None."""
+    u = _api_user()
+    return u if (u and is_admin(u)) else None
+
+
+@app.route("/api/admin/usuarios", methods=["GET", "OPTIONS"])
+def api_admin_usuarios():
+    if request.method == "OPTIONS":
+        return "", 204
+    if not _admin_api():
+        return {"error": "forbidden"}, 403
+    from datetime import datetime, timezone, timedelta
+
+    def ms(v):
+        try:
+            return datetime.fromtimestamp(v / 1000, tz=timezone.utc) if v else None
+        except (TypeError, ValueError, OSError):
+            return None
+
+    def iso(s):
+        try:
+            return datetime.fromisoformat(s.replace("Z", "+00:00")) if s else None
+        except (TypeError, ValueError, AttributeError):
+            return None
+
+    try:
+        usage = store.usage()
+    except Exception as e:
+        print("api usage:", repr(e), flush=True)
+        usage = {}
+    try:
+        _msgs = store.list_mensajes(300)
+    except Exception:
+        _msgs = []
+    abiertos = {m.get("uid") for m in _msgs if not m.get("resuelto") and m.get("uid")}
+    _plat = {"app-ios": "📱 iOS", "app-android": "📱 Android", "app-otro": "📱 app", "nav-movil": "🌐 móvil", "nav-pc": "💻 web"}
+
+    users = []
+    try:
+        from firebase_admin import auth
+        for u in auth.list_users().iterate_all():
+            uu = usage.get(u.uid) or {}
+            signed = ms(getattr(u.user_metadata, "last_sign_in_timestamp", None))
+            created = ms(getattr(u.user_metadata, "creation_timestamp", None))
+            cand = [signed, iso(uu.get("actualizado")), iso(uu.get("perfil_act"))]
+            ud = uu.get("ult_dia")
+            if ud:
+                try:
+                    cand.append(datetime.strptime(str(ud)[:10], "%Y-%m-%d").replace(tzinfo=timezone.utc))
+                except (ValueError, TypeError):
+                    pass
+            last = max([x for x in cand if x], default=None)
+            users.append({
+                "uid": u.uid, "nombre": u.display_name or "", "email": u.email or "",
+                "verif": bool(u.email_verified),
+                "plat": _plat.get(uu.get("plat") or "", ""), "lang": (uu.get("lang") or "").split(",")[0],
+                "alta": created.isoformat() if created else None,
+                "ult": last.isoformat() if last else None,
+                "msg": u.uid in abiertos,
+            })
+    except Exception as e:
+        print("api_admin_usuarios list_users:", repr(e), flush=True)
+    users.sort(key=lambda x: (x["msg"], x["ult"] or x["alta"] or ""), reverse=True)
+
+    now = datetime.now(timezone.utc)
+    d7, d30 = now - timedelta(days=7), now - timedelta(days=30)
+
+    def after(s, d):
+        tt = iso(s)
+        return bool(tt and tt >= d)
+
+    stats = {"total": len(users), "verif": sum(1 for x in users if x["verif"]),
+             "act7": sum(1 for x in users if after(x["ult"], d7)),
+             "act30": sum(1 for x in users if after(x["ult"], d30)),
+             "new7": sum(1 for x in users if after(x["alta"], d7)),
+             "new30": sum(1 for x in users if after(x["alta"], d30)),
+             "n_msg": sum(1 for x in users if x["msg"])}
+    return {"stats": stats, "users": users}
+
+
+@app.route("/api/admin/user/<uid>", methods=["GET", "OPTIONS"])
+def api_admin_user(uid):
+    if request.method == "OPTIONS":
+        return "", 204
+    if not _admin_api():
+        return {"error": "forbidden"}, 403
+    from datetime import datetime, timezone, date as _date
+    try:
+        from firebase_admin import auth
+        u = auth.get_user(uid)
+    except Exception:
+        return {"error": "not_found"}, 404
+    prof = store.load_profile(uid)
+    S = store.load(uid)
+
+    def ms(v):
+        try:
+            return datetime.fromtimestamp(v / 1000, tz=timezone.utc).strftime("%d/%m/%Y %H:%M") if v else "—"
+        except (TypeError, ValueError, OSError):
+            return "—"
+
+    provs = {p.provider_id for p in (u.provider_data or [])}
+    prov = "Google" if "google.com" in provs else "Apple" if "apple.com" in provs else "Correo" if "password" in provs else "Otro"
+    _plat = {"app-ios": "📱 iOS", "app-android": "📱 Android", "app-otro": "📱 app", "nav-movil": "🌐 web móvil", "nav-pc": "💻 web PC"}
+    tz = prof.get("tz") or ""
+    pais = tz.split("/")[-1].replace("_", " ") if "/" in tz else "—"
+
+    def _d(s):
+        try:
+            return _date.fromisoformat(s)
+        except (TypeError, ValueError):
+            return None
+    ds = sorted({x for x in (_d(s) for s in (prof.get("dias") or [])) if x})
+    hoy = calc.today()
+    act7 = sum(1 for x in ds if 0 <= (hoy - x).days < 7)
+    act30 = sum(1 for x in ds if 0 <= (hoy - x).days < 30)
+    return {"uid": uid, "email": u.email or "—", "nombre": u.display_name or prof.get("nombre") or "—",
+            "verif": bool(u.email_verified), "prov": prov,
+            "plat": _plat.get(prof.get("plat") or "", "—"), "lang": prof.get("lang") or "—",
+            "pais": pais, "tz": tz or "—",
+            "alta": ms(getattr(u.user_metadata, "creation_timestamp", None)),
+            "acceso": ms(getattr(u.user_metadata, "last_sign_in_timestamp", None)),
+            "uso": {"act7": act7, "act30": act30, "total_dias": len(ds),
+                    "n_gastos": len(S.get("gastos", [])), "n_mov": len(S.get("movimientos", [])),
+                    "n_prest": len(S.get("prestamos", [])), "n_pres": len(S.get("presupuestos", [])),
+                    "n_inv": len(S.get("inversiones", []))}}
 
 
 @app.route("/api/error", methods=["POST", "OPTIONS"])

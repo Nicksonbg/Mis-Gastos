@@ -697,6 +697,15 @@ header .sync{display:inline;font-weight:500;letter-spacing:0}
     </div>
     <p class="muted small" style="text-align:center;margin-top:16px"><a href="https://personal-balance-web-778378922815.europe-west1.run.app/privacidad" target="_blank" rel="noopener" style="color:var(--muted)" data-i="priv_pol"></a></p>
   </section>
+
+  <section id="tab-admin" class="hidden">
+    <div id="adm-stats" style="margin-bottom:12px"></div>
+    <div class="card">
+      <div class="row" style="margin-bottom:6px"><h2 style="margin:0" data-i="tab_admin"></h2><span class="spacer"></span><span class="muted small" id="adm-count"></span></div>
+      <div id="adm-list"></div>
+    </div>
+    <div id="adm-detail" class="card hidden" style="margin-top:12px"></div>
+  </section>
 </main>
 
 <!-- Dialogs -->
@@ -1262,7 +1271,33 @@ $('#pres-list').addEventListener('click',e=>{const b=e.target.closest('button');
 /* ---------- Opiniones (se guardan en el servidor; solo el administrador las lee en la web) ---------- */
 const OP_API='https://personal-balance-web-778378922815.europe-west1.run.app/api/opinion',OP_ADM='eded3749028b56140a97b33c73f700e9dc6fdab29c5f2498da788406783348df';
 const ADMIN_PANEL_URL='https://personal-balance-web-778378922815.europe-west1.run.app/panel';
+const ADM_API='https://personal-balance-web-778378922815.europe-west1.run.app/api/admin';
 let __isAdmin=false;
+(function(){if(document.getElementById('adm-css'))return;const s=document.createElement('style');s.id='adm-css';
+s.textContent='.adm-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.adm-kpis>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.adm-kpis b{display:block;font-size:22px}.adm-kpis span{font-size:11px;color:var(--muted)}'+
+'.adm-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}.adm-row:first-child{border-top:0}.adm-main{flex:1;min-width:0}.adm-ult{white-space:nowrap;color:var(--muted);font-size:13px}'+
+'.adm-kv{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:4px}.adm-kv .kl{font-size:11px;color:var(--muted)}';
+document.head.appendChild(s)})();
+function admAgo(iso){if(!iso)return '—';const s=(Date.now()-new Date(iso).getTime())/1000;if(s<0)return '—';if(s<3600)return t('ibkr_ahora');if(s<86400)return Math.round(s/3600)+' h';const d=Math.round(s/86400);if(d===1)return t('hoy')==='Hoy'?'ayer':'1 d';return d<30?('hace '+d+' d'):new Date(iso).toLocaleDateString(LANGS[lang].loc)}
+function admRow(u){return `<div class="adm-row" data-uid="${esc(u.uid)}"><div class="adm-main">${u.msg?'<span style="color:var(--warn)">● </span>':''}${u.nombre?`<b>${esc(u.nombre)}</b> `:''}<span class="muted small">${esc(u.email)}${u.verif?'':' · <span style="color:var(--warn)">sin verificar</span>'}</span>${(u.plat||u.lang)?`<div class="muted small">${esc(u.plat||'')}${u.plat&&u.lang?' · ':''}${esc(u.lang||'')}</div>`:''}</div><div class="adm-ult">${admAgo(u.ult)} ›</div></div>`}
+async function admLoad(){const box=$('#adm-list');if(!box)return;box.innerHTML='<p class="muted">…</p>';$('#adm-detail').classList.add('hidden');
+  try{const tok=await window.__pbTok();if(!tok)throw new Error('sin sesión');
+    const r=await fetch(ADM_API+'/usuarios',{headers:{Authorization:'Bearer '+tok}});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const d=await r.json(),s=d.stats||{},us=d.users||[];
+    $('#adm-stats').innerHTML=`<div class="adm-kpis"><div><b>${s.total||0}</b><span>Usuarios</span></div><div><b>${s.verif||0}</b><span>Verificados</span></div><div><b>${s.act7||0}</b><span>Activos 7d</span></div><div><b>${s.new7||0}</b><span>Nuevos 7d</span></div></div>`;
+    $('#adm-count').textContent=us.length+(s.n_msg?' · '+s.n_msg+' ●':'');
+    box.innerHTML=us.length?us.map(admRow).join(''):'<p class="muted">—</p>';
+  }catch(e){box.innerHTML='<p class="muted">No se pudo cargar: '+esc((e&&e.message)||e)+'</p>'}}
+async function admUser(uid){const d=$('#adm-detail');d.classList.remove('hidden');d.innerHTML='<p class="muted">…</p>';
+  try{const tok=await window.__pbTok();const r=await fetch(ADM_API+'/user/'+encodeURIComponent(uid),{headers:{Authorization:'Bearer '+tok}});
+    if(!r.ok)throw new Error('HTTP '+r.status);const u=await r.json(),x=u.uso||{};
+    const kv=(k,v)=>`<div><div class="kl">${k}</div><div>${esc(v==null||v===''?'—':v)}</div></div>`;
+    d.innerHTML=`<button class="btn ghost sm" id="adm-back">‹ Volver</button><h3 style="margin:10px 0 2px">${esc(u.nombre)}</h3><p class="muted small" style="margin:0 0 8px">${esc(u.email)} · ${u.verif?'✓ verificado':'✗ sin verificar'}</p>`+
+      `<div class="adm-kv">${kv('Plataforma',u.plat)}${kv('Idioma',u.lang)}${kv('País',u.pais)}${kv('Zona horaria',u.tz)}${kv('Proveedor',u.prov)}${kv('Alta',u.alta)}${kv('Último acceso',u.acceso)}${kv('Activo 7/30 d',x.act7+' / '+x.act30)}${kv('Días totales',x.total_dias)}${kv('Gastos fijos',x.n_gastos)}${kv('Movimientos',x.n_mov)}${kv('Préstamos',x.n_prest)}${kv('Inversiones',x.n_inv)}</div>`;
+    $('#adm-back').onclick=()=>d.classList.add('hidden');d.scrollIntoView({block:'start'});
+  }catch(e){d.innerHTML='<p class="muted">Error: '+esc((e&&e.message)||e)+'</p>'}}
+document.addEventListener('click',e=>{const row=e.target.closest&&e.target.closest('#adm-list .adm-row');if(row)admUser(row.dataset.uid)});
 function navCols(){const nav=$('#nav');if(nav)nav.style.setProperty('--ncols',5+(invOn()?1:0)+(__isAdmin?1:0))}
 const admKey=()=>'mis-gastos-adm-'+curUid;
 function revealAdmin(adm){__isAdmin=adm;const oa=$('#op-admin');if(oa)oa.classList.toggle('hidden',!adm);const nb=$('#nav-admin');if(nb)nb.classList.toggle('hidden',!adm);navCols()}
@@ -1492,7 +1527,7 @@ invPane(['cartera','watch','conectar'].includes(store.get('mis-gastos-invtab'))?
 (function(){const nav=$('#nav'),hdr=nav.parentNode,av=$('#avatar'),mq=matchMedia('(max-width:600px)');
   const place=()=>{if(mq.matches){if(nav.parentNode!==document.body)document.body.appendChild(nav)}else if(nav.parentNode!==hdr)hdr.appendChild(nav)};
   place();mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place)})();
-const APP_V='105';$('#ver').textContent='v'+APP_V;
+const APP_V='106';$('#ver').textContent='v'+APP_V;
 $('#a-pass-eye').onclick=e=>{const i=$('#a-pass'),b=e.currentTarget,on=i.type==='password';i.type=on?'text':'password';b.classList.toggle('on',on);b.dataset.it=on?'hide_pass':'show_pass';b.title=b.ariaLabel=t(b.dataset.it);i.focus()};
 /* ---------- Avisos de pagos (notificaciones push) ---------- */
 const PUSH_API='https://personal-balance-web-778378922815.europe-west1.run.app/api/push/';
@@ -1632,8 +1667,8 @@ function icRender(){if(!$('#tab-interes'))return;
 const NEW_IC_KEY='mis-gastos-visto-interes';
 (function(){const b=$('#nav-new-interes');if(b&&!store.get(NEW_IC_KEY))b.classList.remove('hidden')})();
 function showTab(n){document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===n));
-  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='tab-'+n));window.scrollTo(0,0);if(n==='perfil'){refreshVerified();pmLoad();opAdmin()}if(n==='interes'){try{icRender()}catch(e){}store.set(NEW_IC_KEY,'1');const nb=$('#nav-new-interes');if(nb)nb.classList.add('hidden')}if(n==='inversiones'){startPx();ibkrUi();ibkrAuto()}else stopPx()}
-$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='nav-admin'){window.open(ADMIN_PANEL_URL,'_blank','noopener');return}showTab(b.dataset.tab)});
+  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='tab-'+n));window.scrollTo(0,0);if(n==='perfil'){refreshVerified();pmLoad();opAdmin()}if(n==='interes'){try{icRender()}catch(e){}store.set(NEW_IC_KEY,'1');const nb=$('#nav-new-interes');if(nb)nb.classList.add('hidden')}if(n==='inversiones'){startPx();ibkrUi();ibkrAuto()}else stopPx();if(n==='admin'){try{admLoad()}catch(e){}}}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='nav-admin'){showTab('admin');return}showTab(b.dataset.tab)});
 $('#avatar').onclick=()=>showTab('perfil');
 
 /* ---------- Globos guía (onboarding para gente no técnica) ---------- */
