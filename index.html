@@ -1264,7 +1264,19 @@ const OP_API='https://personal-balance-web-778378922815.europe-west1.run.app/api
 const ADMIN_PANEL_URL='https://personal-balance-web-778378922815.europe-west1.run.app/panel';
 let __isAdmin=false;
 function navCols(){const nav=$('#nav');if(nav)nav.style.setProperty('--ncols',5+(invOn()?1:0)+(__isAdmin?1:0))}
-async function opAdmin(){try{if(!P.email||!crypto.subtle)return;const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(P.email.trim().toLowerCase())))].map(b=>b.toString(16).padStart(2,'0')).join('');const adm=h===OP_ADM;__isAdmin=adm;$('#op-admin').classList.toggle('hidden',!adm);var nb=$('#nav-admin');if(nb)nb.classList.toggle('hidden',!adm);navCols()}catch(e){}}
+const admKey=()=>'mis-gastos-adm-'+curUid;
+function revealAdmin(adm){__isAdmin=adm;const oa=$('#op-admin');if(oa)oa.classList.toggle('hidden',!adm);const nb=$('#nav-admin');if(nb)nb.classList.toggle('hidden',!adm);navCols()}
+async function opAdmin(){try{
+  // 1) Mostrar al instante desde la caché (si ya se reconoció a este admin en este dispositivo)
+  if(curUid){const c=store.get(admKey());if(c==='1')revealAdmin(true)}
+  // 2) Reevaluar con el email (del perfil o, de respaldo, del usuario de Firebase)
+  const email=(P.email||(fb&&fb.auth&&fb.auth.currentUser&&fb.auth.currentUser.email)||'').trim().toLowerCase();
+  if(!email||!(window.crypto&&crypto.subtle))return;
+  const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(email)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const adm=h===OP_ADM;
+  if(curUid)store.set(admKey(),adm?'1':'0');
+  revealAdmin(adm);
+}catch(e){}}
 $('#op-open').onclick=()=>{const f=$('#f-op');f.reset();$('#op-err').textContent='';$('#op-done').textContent='';$('#dlg-op').showModal()};
 $('#f-op').addEventListener('submit',async e=>{if(e.submitter&&e.submitter.value!=='ok')return;e.preventDefault();const f=$('#f-op'),txt=f.texto.value.trim();
   if(!txt&&f.tipo.value!=='gusta'&&!f.nota.value){$('#op-err').textContent=t('op_vacio');return}const b=$('#op-send');b.disabled=true;$('#op-err').textContent='';
@@ -1480,7 +1492,7 @@ invPane(['cartera','watch','conectar'].includes(store.get('mis-gastos-invtab'))?
 (function(){const nav=$('#nav'),hdr=nav.parentNode,av=$('#avatar'),mq=matchMedia('(max-width:600px)');
   const place=()=>{if(mq.matches){if(nav.parentNode!==document.body)document.body.appendChild(nav)}else if(nav.parentNode!==hdr)hdr.appendChild(nav)};
   place();mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place)})();
-const APP_V='104';$('#ver').textContent='v'+APP_V;
+const APP_V='105';$('#ver').textContent='v'+APP_V;
 $('#a-pass-eye').onclick=e=>{const i=$('#a-pass'),b=e.currentTarget,on=i.type==='password';i.type=on?'text':'password';b.classList.toggle('on',on);b.dataset.it=on?'hide_pass':'show_pass';b.title=b.ariaLabel=t(b.dataset.it);i.focus()};
 /* ---------- Avisos de pagos (notificaciones push) ---------- */
 const PUSH_API='https://personal-balance-web-778378922815.europe-west1.run.app/api/push/';
@@ -1900,8 +1912,9 @@ async function onLogin(u){
   P.email=u.email||'';P.verified=!!u.emailVerified;
   if(pendingName){P.nombre=pendingName;pendingName=''}else if(!P.nombre)P.nombre=u.displayName||'';
   const loc=lsGet(keyOf(u.uid));const hasLocal=!!(loc&&Array.isArray(loc.gastos)&&Array.isArray(loc.prestamos));
-  S=hasLocal?loc:seed();cloudMode=true;if(!hasLocal)store.set(keyOf(u.uid),JSON.stringify(S));setSync('sync_conn');showTab('resumen');render();setTimeout(pushAuto,2500);setTimeout(()=>{try{opAdmin()}catch(e){}},400);
+  S=hasLocal?loc:seed();cloudMode=true;if(!hasLocal)store.set(keyOf(u.uid),JSON.stringify(S));setSync('sync_conn');showTab('resumen');render();try{opAdmin()}catch(e){}setTimeout(pushAuto,2500);setTimeout(()=>{try{opAdmin()}catch(e){}},400);
   try{await syncStart(u,hasLocal)}catch(e){setSync('sync_fail')}
+  try{opAdmin()}catch(e){}
   if(!hasLocal){try{tourMaybe()}catch(e){}}
   offerBio(u.uid);
   pbReportInit();
@@ -1926,6 +1939,7 @@ function onLogout(){
   var _rb=document.getElementById('pb-rep-btn');if(_rb)_rb.style.display='none';
   showLock(false);curUid=null;try{localStorage.removeItem('mis-gastos-last-uid')}catch(e){}if(unsub){unsub();unsub=null}clearTimeout(pushTimer);
   S=seed();P={nombre:'',foto:'',icono:'',email:'',verified:false};cloudMode=false;setSync('');
+  try{revealAdmin(false)}catch(e){}
   $('#a-pass').value='';setAuthMode('login');setAuthView('form');render();
 }
 async function syncStart(u,hasLocal){
