@@ -26,7 +26,7 @@ from store import DEV, store
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 12 * 1024 * 1024  # fotos y copias de seguridad
 
-APP_VERSION = "web-84"
+APP_VERSION = "web-85"
 FB_CFG = {
     "apiKey": "AIzaSyDCJX-0ByjCWV-mtH-WNop5-6wVF76JBAs",
     "authDomain": "personal-balance-dccca.firebaseapp.com",
@@ -318,7 +318,14 @@ def ctx(tab, **kw):
         av = {"img": P["foto"]}
     else:
         av = {"txt": P.get("icono") or (nombre or user.get("email") or "?").strip()[:1].upper()}
-    kw.setdefault("show_inv", inv_on(g.get("S")))
+    # Mostrar Inversiones también si hay IBKR conectado (aunque aún no haya posiciones sincronizadas)
+    si = inv_on(g.get("S"))
+    if not si and g.get("uid"):
+        try:
+            si = ibkr_connected(g.uid)
+        except Exception:
+            si = False
+    kw.setdefault("show_inv", si)
     kw.setdefault("admin", is_admin(user))
     return dict(t=t, money=money, hero=hero, fmt_d=fmt_d, dec1=dec1, num=num, tab=tab, lang=cur_lang(),
                 theme=request.cookies.get("pb_theme", ""), csrf=csrf_token(), fb_cfg=json.dumps(FB_CFG),
@@ -1614,8 +1621,18 @@ def panel():
             md = u.user_metadata
             created = ms_dt(getattr(md, "creation_timestamp", None))
             signed = ms_dt(getattr(md, "last_sign_in_timestamp", None))
-            act = iso_dt((usage.get(u.uid) or {}).get("actualizado"))
-            last = max([x for x in (signed, act) if x], default=None)
+            uu = usage.get(u.uid) or {}
+            # Última actividad: el máximo entre acceso, último guardado y la última APERTURA
+            # de la app (perfil.dias). Antes solo contaba el último guardado, así que entrar
+            # a mirar sin cambiar nada no se detectaba.
+            cand = [signed, iso_dt(uu.get("actualizado")), iso_dt(uu.get("perfil_act"))]
+            ud = uu.get("ult_dia")
+            if ud:
+                try:
+                    cand.append(datetime.strptime(str(ud)[:10], "%Y-%m-%d").replace(tzinfo=timezone.utc))
+                except (ValueError, TypeError):
+                    pass
+            last = max([x for x in cand if x], default=None)
             provs = {p.provider_id for p in (u.provider_data or [])}
             prov = "google" if "google.com" in provs else "apple" if "apple.com" in provs else "correo" if "password" in provs else "otro"
             users.append({
@@ -1624,7 +1641,7 @@ def panel():
                 "email": u.email or "",
                 "verif": bool(u.email_verified),
                 "created": created, "last": last,
-                "prov": prov, "plat": (usage.get(u.uid) or {}).get("plat") or "",
+                "prov": prov, "plat": uu.get("plat") or "", "lang": uu.get("lang") or "",
             })
     except Exception as e:
         print("panel list_users:", repr(e), flush=True)
@@ -1663,9 +1680,13 @@ def panel():
             return t("pa_hace_d", d=days)
         return dt.strftime("%d/%m/%Y")
 
+    _plat_lbl = {"app-ios": "📱 iOS", "app-android": "📱 Android", "app-otro": "📱 app",
+                 "nav-movil": "🌐 móvil", "nav-pc": "💻 web"}
     rows = [{"uid": u["uid"], "nombre": u["nombre"], "email": u["email"], "verif": u["verif"],
              "alta": u["created"].strftime("%d/%m/%Y") if u["created"] else "—",
-             "ult": fmt_dt(u["last"]), "msg": u["msg"]} for u in users]
+             "ult": fmt_dt(u["last"]), "msg": u["msg"],
+             "plat": _plat_lbl.get(u.get("plat") or "", ""), "lang": (u.get("lang") or "").split(",")[0]}
+            for u in users]
 
     # Altas por mes (últimos 12 meses)
     mes_c = t("meses_c").split("|")

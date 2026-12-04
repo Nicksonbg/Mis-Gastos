@@ -205,6 +205,10 @@ class FirestoreStore:
                 rec["actualizado"] = doc.get("actualizado")
             elif d.id == "perfil":
                 rec["plat"] = doc.get("plat") or ""
+                rec["lang"] = doc.get("lang") or ""
+                dias = doc.get("dias")
+                rec["ult_dia"] = max(dias) if isinstance(dias, list) and dias else None
+                rec["perfil_act"] = doc.get("actualizado")
         return out
 
     def log_error(self, data):
@@ -379,9 +383,13 @@ class LocalStore:
         self._write(d)
 
     def usage(self):
-        return {uid: {"actualizado": (v.get("estado") or {}).get("_actualizado"),
-                      "plat": (v.get("perfil") or {}).get("plat", "")}
-                for uid, v in self._all().items()}
+        def _rec(v):
+            est, prof = v.get("estado") or {}, v.get("perfil") or {}
+            dias = prof.get("dias")
+            return {"actualizado": est.get("_actualizado"), "plat": prof.get("plat", ""),
+                    "lang": prof.get("lang", ""), "perfil_act": prof.get("actualizado"),
+                    "ult_dia": max(dias) if isinstance(dias, list) and dias else None}
+        return {uid: _rec(v) for uid, v in self._all().items()}
 
     def log_error(self, data):
         errs = self.list_errores(999)
