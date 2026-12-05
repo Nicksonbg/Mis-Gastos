@@ -1527,7 +1527,7 @@ invPane(['cartera','watch','conectar'].includes(store.get('mis-gastos-invtab'))?
 (function(){const nav=$('#nav'),hdr=nav.parentNode,av=$('#avatar'),mq=matchMedia('(max-width:600px)');
   const place=()=>{if(mq.matches){if(nav.parentNode!==document.body)document.body.appendChild(nav)}else if(nav.parentNode!==hdr)hdr.appendChild(nav)};
   place();mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place)})();
-const APP_V='107';$('#ver').textContent='v'+APP_V;
+const APP_V='108';$('#ver').textContent='v'+APP_V;
 $('#a-pass-eye').onclick=e=>{const i=$('#a-pass'),b=e.currentTarget,on=i.type==='password';i.type=on?'text':'password';b.classList.toggle('on',on);b.dataset.it=on?'hide_pass':'show_pass';b.title=b.ariaLabel=t(b.dataset.it);i.focus()};
 /* ---------- Avisos de pagos (notificaciones push) ---------- */
 const PUSH_API='https://personal-balance-web-778378922815.europe-west1.run.app/api/push/';
@@ -1577,12 +1577,13 @@ Object.assign(TR,{"h_ibkr": ["Conectar Interactive Brokers", "Connect Interactiv
 const ibkrKey=()=>'mis-gastos-ibkr-'+curUid;
 const ibkrTsKey=()=>'mis-gastos-ibkr-ts-'+curUid;
 const ibkrAsOfKey=()=>'mis-gastos-ibkr-asof-'+curUid;
+function ibkrFmtDate(s){s=String(s||'');let m=s.match(/^(\d{4})(\d{2})(\d{2})$/)||s.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'/'+m[2]+'/'+m[1]:(s||'—')}
 function ibkrLast(){const el=$('#ibkr-last');if(!el)return;const ts=curUid&&store.get(ibkrTsKey());
   if(!ts){el.textContent=t('ibkr_nunca');return}
   const s=Math.max(0,(Date.now()-new Date(ts).getTime())/1000);
   const x=s<120?t('ibkr_ahora'):s<3600?Math.round(s/60)+' min':s<86400?Math.round(s/3600)+' h':Math.round(s/86400)+' d';
   const f=curUid&&store.get(ibkrAsOfKey());
-  el.textContent=f?t('ibkr_asof',{x,f}):t('ibkr_last',{x})}
+  el.textContent=f?t('ibkr_asof',{x,f:ibkrFmtDate(f)}):t('ibkr_last',{x})}
 function ibkrAuto(){if(!curUid||store.get(ibkrKey())!=='1'||!navigator.onLine)return;
   const ts=store.get(ibkrTsKey());if(ts&&Date.now()-new Date(ts).getTime()<3*3600e3)return; // como mucho cada 3 h
   ibkrRun(ibkrPull)}
@@ -1600,7 +1601,7 @@ async function ibkrPull(){
   const prev=(S.inversiones||[]).filter(i=>i.fuente==='ibkr');
   const keep=(S.inversiones||[]).filter(i=>i.fuente!=='ibkr');
   const nuevas=(d.positions||[]).map(p=>({id:uid(),tipo:p.tipo,simbolo:p.symbol,cantidad:p.qty,precioCompra:p.cost!=null?(toEur(p.cost,p.currency)!=null?Math.round(toEur(p.cost,p.currency)*100)/100:null):null,broker:'Interactive Brokers',moneda:p.tipo==='accion'?p.currency:'EUR',precioManual:p.tipo==='accion'?p.mark:null,fuente:'ibkr'}));
-  const f=d.asOf||'—';
+  const f=ibkrFmtDate(d.asOf);
   // Si IBKR no devuelve posiciones pero antes SÍ había, no borrar nada: avisar.
   if(!nuevas.length&&prev.length){ibkrMsg(t('ibkr_vacio',{f}),true);return}
   S.inversiones=keep.concat(nuevas);save();if(pxTimer)refreshPx();
