@@ -59,6 +59,13 @@ h2{font-size:23px;line-height:1.2;margin:10px 0 6px;text-wrap:balance;font-weigh
 .gf .amt input{width:72px;background:none;border:0;color:var(--text);font:inherit;font-size:15px;text-align:right;outline:none;font-variant-numeric:tabular-nums}
 .gf .amt .c{color:var(--muted);font-size:13px}
 .gf.on .ic{color:var(--accent)}
+.gf-ex .exnm{flex:1;min-width:0;background:none;border:0;border-bottom:1px dashed var(--line);color:var(--text);font:inherit;font-size:14px;outline:none;padding:3px 0}
+.gf-ex .exnm:focus{border-bottom-color:var(--accent)}
+.gf-ex .ic{color:var(--muted)}
+.exrm{background:none;border:0;color:var(--muted);cursor:pointer;padding:2px;display:flex;flex:none;align-items:center}
+.exrm:hover{color:var(--bad)}
+.addgf{width:100%;margin-top:10px;font:inherit;font-size:14px;font-weight:600;color:var(--accent);background:transparent;border:1px dashed var(--line);border-radius:12px;padding:11px;cursor:pointer}
+.addgf:hover{border-color:var(--accent)}
 .gtot{display:flex;justify-content:space-between;margin-top:12px;font-size:14px;color:var(--muted)}
 .gtot b{color:var(--text);font-variant-numeric:tabular-nums}
 /* sí/no */
@@ -120,10 +127,12 @@ const PATHS = {
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/>',
   success:'<circle cx="12" cy="12" r="9"/><path d="M8 12.2l2.8 2.8L16 9"/>',
   tick:'<path d="M20 6.5 9.2 17.5 4 12.3"/>',
+  tag:'<path d="M3.5 11.5 11 4l8 1 1 8-7.5 7.5z"/><circle cx="14.5" cy="8" r="1.4"/>',
 };
+const escAttr = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const ic = (name,size=20,cls='ico') => `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${PATHS[name]||''}</svg>`;
 
-const S = { sueldo:0, gastos:{}, prestamos:null, invertir:null, interes:null };
+const S = { sueldo:0, gastos:{}, extra:[], prestamos:null, invertir:null, interes:null };
 const GF = [
   {id:'alquiler', ic:'home',     nm:'Alquiler / hipoteca'},
   {id:'sumin',    ic:'bolt',     nm:'Luz, agua, gas'},
@@ -132,7 +141,7 @@ const GF = [
   {id:'gym',      ic:'dumbbell', nm:'Gimnasio'},
 ];
 const eur = n => new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(Math.round(n||0));
-const sumGastos = () => Object.values(S.gastos).reduce((a,b)=>a+(+b||0),0);
+const sumGastos = () => Object.values(S.gastos).reduce((a,b)=>a+(+b||0),0) + S.extra.reduce((a,e)=>a+(+e.importe||0),0);
 
 const steps = [
   { // 0 bienvenida
@@ -161,20 +170,38 @@ const steps = [
   { // 2 gastos fijos
     render: () => `<div class="step">
       <h2>Tus gastos fijos</h2>
-      <p class="sub">Lo que pagas cada mes sí o sí. Pon lo que tengas; el resto lo añades luego.</p>
-      <div class="gfx">${GF.map(g=>`
+      <p class="sub">Lo que pagas cada mes sí o sí. Rellena los que tengas y <b>añade los tuyos</b>; el resto, luego.</p>
+      <div class="gfx">
+        ${GF.map(g=>`
         <div class="gf ${S.gastos[g.id]?'on':''}" data-row="${g.id}">
           <span class="ic">${ic(g.ic,20)}</span><span class="nm">${g.nm}</span>
           <span class="amt"><input data-g="${g.id}" inputmode="numeric" placeholder="0" value="${S.gastos[g.id]||''}" aria-label="${g.nm}"><span class="c">€</span></span>
-        </div>`).join('')}</div>
+        </div>`).join('')}
+        ${S.extra.map((e,idx)=>`
+        <div class="gf gf-ex ${e.importe?'on':''}">
+          <span class="ic">${ic('tag',20)}</span>
+          <input class="exnm" data-ex-nm="${idx}" placeholder="Otro gasto" value="${escAttr(e.nm)}" aria-label="Nombre del gasto">
+          <span class="amt"><input data-ex-imp="${idx}" inputmode="numeric" placeholder="0" value="${e.importe||''}" aria-label="Importe"><span class="c">€</span></span>
+          <button class="exrm" data-ex-rm="${idx}" aria-label="Quitar">${ic('close',16)}</button>
+        </div>`).join('')}
+      </div>
+      <button class="addgf" id="addgf">+ Añadir otro gasto</button>
       <div class="gtot"><span>Total gastos fijos</span><b id="gtot">${eur(sumGastos())}</b></div>
     </div>`,
     mount: () => {
+      const tot=()=>document.getElementById('gtot').textContent=eur(sumGastos());
       document.querySelectorAll('[data-g]').forEach(inp=>inp.oninput=()=>{
         const v=+inp.value.replace(/\D/g,'')||0; S.gastos[inp.dataset.g]=v;
-        inp.closest('.gf').classList.toggle('on',!!v);
-        document.getElementById('gtot').textContent=eur(sumGastos());
+        inp.closest('.gf').classList.toggle('on',!!v); tot();
       });
+      document.querySelectorAll('[data-ex-imp]').forEach(inp=>inp.oninput=()=>{
+        const idx=+inp.dataset.exImp; S.extra[idx].importe=+inp.value.replace(/\D/g,'')||0;
+        inp.closest('.gf').classList.toggle('on',!!S.extra[idx].importe); tot();
+      });
+      document.querySelectorAll('[data-ex-nm]').forEach(inp=>inp.oninput=()=>{ S.extra[+inp.dataset.exNm].nm=inp.value; });
+      document.querySelectorAll('[data-ex-rm]').forEach(b=>b.onclick=()=>{ S.extra.splice(+b.dataset.exRm,1); draw(); });
+      document.getElementById('addgf').onclick=()=>{ S.extra.push({nm:'',importe:0}); draw();
+        const ins=document.querySelectorAll('.exnm'); if(ins.length) ins[ins.length-1].focus(); };
     },
     canNext:()=>true, skippable:true
   },
@@ -283,7 +310,7 @@ function finish(){
   body.innerHTML = `<div class="done"><div class="hero-ic">${ic('success',52)}</div><h2>¡Todo listo!</h2>
     <p class="sub">Tu Personal Balance está configurado. (Esto es una prueba — en la app real te llevaría al Resumen.)</p></div>`;
   foot.innerHTML = `<button class="btn ghost" id="again" style="flex:1">Repetir la prueba</button>`;
-  document.getElementById('again').onclick=()=>{ i=0; S.sueldo=0; S.gastos={}; S.prestamos=S.invertir=S.interes=null; draw(); };
+  document.getElementById('again').onclick=()=>{ i=0; S.sueldo=0; S.gastos={}; S.extra=[]; S.prestamos=S.invertir=S.interes=null; draw(); };
 }
 function bindYesNo(key, extra){
   document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
