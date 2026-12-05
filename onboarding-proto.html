@@ -1,0 +1,280 @@
+<title>Bienvenida Personal Balance</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Prototipo de onboarding — tema oscuro de la app (acento verde teal), flujo de tarjetas en un marco tipo móvil */
+:root{
+  --bg:#0f1216; --card:#1b1f26; --card2:#161a21; --line:#2a2f38;
+  --text:#e8eaed; --muted:#9aa0a8; --accent:#2f9e6e; --accent-soft:rgba(47,158,110,.15);
+  --warn:#d7a53b; --bad:#d9534f; --radius:16px;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#eef1f5; --card:#ffffff; --card2:#f4f6f9; --line:#dde2e8;
+  --text:#1a1f27; --muted:#687080; --accent:#1f7d55; --accent-soft:rgba(31,125,85,.12);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--font);margin:0;-webkit-font-smoothing:antialiased}
+.wrap{min-height:100%;display:flex;align-items:center;justify-content:center;
+  padding:24px max(16px,env(safe-area-inset-left,0px));padding-block:24px}
+.phone{width:100%;max-width:430px;background:var(--card);border:1px solid var(--line);border-radius:26px;
+  box-shadow:0 30px 70px rgba(0,0,0,.45);overflow:hidden;display:flex;flex-direction:column;min-height:620px}
+.top{padding:18px 20px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px}
+.brand .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#1c6f4b);
+  display:flex;align-items:center;justify-content:center;font-size:16px}
+.bar{height:6px;background:var(--line);border-radius:99px;margin:14px 0 2px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .35s ease}
+.step-n{font-size:12px;color:var(--muted);text-align:right;margin-top:4px}
+.body{flex:1;padding:8px 20px 20px;display:flex;flex-direction:column}
+.step{animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.step{animation:none}.bar i{transition:none}}
+h2{font-size:23px;line-height:1.2;margin:10px 0 6px;text-wrap:balance;font-weight:800}
+.sub{color:var(--muted);font-size:14px;line-height:1.45;margin:0 0 18px}
+.foot{padding:14px 20px calc(18px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);
+  display:flex;gap:10px;align-items:center}
+.btn{font:inherit;font-size:15px;font-weight:600;border-radius:12px;padding:12px 18px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--text)}
+.btn.primary{background:var(--accent);color:#fff;border-color:transparent;flex:1}
+.btn.ghost{color:var(--muted)}
+.btn:disabled{opacity:.5;cursor:default}
+.link{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;padding:6px}
+/* input sueldo */
+.money-in{display:flex;align-items:center;gap:8px;background:var(--card2);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin:6px 0}
+.money-in:focus-within{border-color:var(--accent)}
+.money-in input{flex:1;min-width:0;background:none;border:0;color:var(--text);font:inherit;font-size:30px;font-weight:700;outline:none;font-variant-numeric:tabular-nums}
+.money-in .cur{font-size:24px;color:var(--muted);font-weight:700}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:7px 13px;font-size:13px;cursor:pointer;color:var(--muted)}
+.chip:hover{border-color:var(--accent)}
+/* gastos fijos */
+.gfx{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.gf{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.gf .ic{font-size:18px;width:24px;text-align:center}
+.gf .nm{flex:1;min-width:0;font-size:14px}
+.gf .amt{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:6px 8px}
+.gf .amt input{width:72px;background:none;border:0;color:var(--text);font:inherit;font-size:15px;text-align:right;outline:none;font-variant-numeric:tabular-nums}
+.gf .amt .c{color:var(--muted);font-size:13px}
+.gf.off{opacity:.45}
+.gtot{display:flex;justify-content:space-between;margin-top:12px;font-size:14px;color:var(--muted)}
+.gtot b{color:var(--text);font-variant-numeric:tabular-nums}
+/* sí/no */
+.yesno{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.opt{background:var(--card2);border:1.5px solid var(--line);border-radius:14px;padding:18px 14px;text-align:center;cursor:pointer}
+.opt .e{font-size:26px;display:block;margin-bottom:6px}
+.opt .t{font-size:15px;font-weight:600}
+.opt .d{font-size:12px;color:var(--muted);margin-top:3px}
+.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.explain{background:var(--accent-soft);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5;margin-top:14px}
+.explain b{color:var(--accent)}
+/* resumen */
+.balance{background:linear-gradient(135deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:18px;text-align:center;margin:4px 0 14px}
+.balance .k{font-size:13px;color:var(--muted)}
+.balance .big{font-size:38px;font-weight:800;letter-spacing:-1px;margin:4px 0;font-variant-numeric:tabular-nums}
+.balance .row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:8px}
+.balance .row b{color:var(--text);font-variant-numeric:tabular-nums}
+.pos{color:var(--accent)} .neg{color:var(--bad)}
+.rule{display:flex;gap:6px;margin:10px 0 4px}
+.rule div{flex:1;text-align:center;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 4px}
+.rule .p{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.rule .l{font-size:11px;color:var(--muted);margin-top:2px}
+.acts{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:8px}
+.acts li{display:flex;align-items:center;gap:10px;font-size:14px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.acts .tick{color:var(--accent);font-weight:800}
+.done{text-align:center;padding:30px 10px}
+.done .big{font-size:50px}
+.toggle{position:absolute;top:16px;right:16px;background:none;border:1px solid var(--line);border-radius:99px;color:var(--muted);font:inherit;font-size:12px;padding:5px 10px;cursor:pointer}
+</style>
+
+<button class="toggle" id="themeBtn" aria-label="Tema">◐ Tema</button>
+<div class="wrap">
+  <div class="phone">
+    <div class="top">
+      <div class="brand"><span class="logo">💶</span> Personal Balance</div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="step-n" id="stepn"></div>
+    </div>
+    <div class="body" id="body"></div>
+    <div class="foot" id="foot"></div>
+  </div>
+</div>
+
+<script>
+const S = { sueldo:0, gastos:{}, prestamos:null, invertir:null, interes:null };
+const GF = [
+  {id:'alquiler', ic:'🏠', nm:'Alquiler / hipoteca'},
+  {id:'sumin',    ic:'💡', nm:'Luz, agua, gas'},
+  {id:'tele',     ic:'📱', nm:'Móvil e internet'},
+  {id:'subs',     ic:'📺', nm:'Suscripciones'},
+  {id:'gym',      ic:'🏋️', nm:'Gimnasio'},
+];
+const eur = n => new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(Math.round(n||0));
+const sumGastos = () => Object.values(S.gastos).reduce((a,b)=>a+(+b||0),0);
+
+const steps = [
+  { // 0 bienvenida
+    render: () => `<div class="step" style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center">
+      <div style="font-size:54px">👋</div>
+      <h2>Bienvenido/a</h2>
+      <p class="sub">Vamos a configurar la app a tu medida en 1 minuto. Unas pocas preguntas y lo tienes todo listo.</p>
+    </div>`,
+    next:'Empezar', canNext:()=>true, skippable:false
+  },
+  { // 1 sueldo
+    render: () => `<div class="step">
+      <h2>¿Cuánto te entra al mes?</h2>
+      <p class="sub">Tu sueldo o ingresos habituales. Es la base para calcular tu balance y tu ahorro.</p>
+      <div class="money-in"><span class="cur">€</span><input id="in-sueldo" inputmode="numeric" placeholder="0" value="${S.sueldo||''}" aria-label="Sueldo mensual"></div>
+      <div class="chips">${[1200,1500,1800,2200].map(v=>`<span class="chip" data-v="${v}">${eur(v)}</span>`).join('')}</div>
+      <p class="hint">Puedes cambiarlo cuando quieras.</p>
+    </div>`,
+    mount: () => {
+      const inp = document.getElementById('in-sueldo');
+      inp.oninput = () => { S.sueldo = +inp.value.replace(/\D/g,'')||0; refreshFoot(); };
+      document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{ S.sueldo=+c.dataset.v; inp.value=S.sueldo; refreshFoot(); });
+    },
+    canNext:()=> S.sueldo>0, skippable:true
+  },
+  { // 2 gastos fijos
+    render: () => `<div class="step">
+      <h2>Tus gastos fijos</h2>
+      <p class="sub">Lo que pagas cada mes sí o sí. Pon lo que tengas; el resto lo añades luego.</p>
+      <div class="gfx">${GF.map(g=>`
+        <div class="gf ${S.gastos[g.id]?'':'off'}" data-row="${g.id}">
+          <span class="ic">${g.ic}</span><span class="nm">${g.nm}</span>
+          <span class="amt"><input data-g="${g.id}" inputmode="numeric" placeholder="0" value="${S.gastos[g.id]||''}" aria-label="${g.nm}"><span class="c">€</span></span>
+        </div>`).join('')}</div>
+      <div class="gtot"><span>Total gastos fijos</span><b id="gtot">${eur(sumGastos())}</b></div>
+    </div>`,
+    mount: () => {
+      document.querySelectorAll('[data-g]').forEach(inp=>inp.oninput=()=>{
+        const v=+inp.value.replace(/\D/g,'')||0; S.gastos[inp.dataset.g]=v;
+        inp.closest('.gf').classList.toggle('off',!v);
+        document.getElementById('gtot').textContent=eur(sumGastos());
+      });
+    },
+    canNext:()=>true, skippable:true
+  },
+  { // 3 prestamos
+    render: () => `<div class="step">
+      <h2>¿Tienes préstamos?</h2>
+      <p class="sub">Un coche a plazos, un préstamo personal, la hipoteca… La app te lleva las cuotas.</p>
+      <div class="yesno">
+        <div class="opt ${S.prestamos===true?'sel':''}" data-v="1"><span class="e">✅</span><span class="t">Sí</span><span class="d">los añado luego</span></div>
+        <div class="opt ${S.prestamos===false?'sel':''}" data-v="0"><span class="e">🙅</span><span class="t">No</span><span class="d">ninguno</span></div>
+      </div>
+    </div>`,
+    mount: () => bindYesNo('prestamos'),
+    canNext:()=> S.prestamos!==null, skippable:true
+  },
+  { // 4 invertir
+    render: () => `<div class="step">
+      <h2>¿Quieres seguir tus inversiones?</h2>
+      <p class="sub">Acciones, fondos, cripto… en solo lectura. Si no inviertes, ocultamos esa parte para dejarlo simple.</p>
+      <div class="yesno">
+        <div class="opt ${S.invertir===true?'sel':''}" data-v="1"><span class="e">📈</span><span class="t">Sí</span><span class="d">mostrar Inversiones</span></div>
+        <div class="opt ${S.invertir===false?'sel':''}" data-v="0"><span class="e">🚫</span><span class="t">No</span><span class="d">ocultar</span></div>
+      </div>
+    </div>`,
+    mount: () => bindYesNo('invertir'),
+    canNext:()=> S.invertir!==null, skippable:true
+  },
+  { // 5 interes
+    render: () => `<div class="step">
+      <h2>¿Te interesa ahorrar e invertir a futuro?</h2>
+      <p class="sub">Activamos la calculadora de <b>interés compuesto</b>: ves cuánto puede crecer tu dinero con el tiempo.</p>
+      <div class="yesno">
+        <div class="opt ${S.interes===true?'sel':''}" data-v="1"><span class="e">🌱</span><span class="t">Sí</span><span class="d">mostrar Interés</span></div>
+        <div class="opt ${S.interes===false?'sel':''}" data-v="0"><span class="e">⏭️</span><span class="t">Ahora no</span><span class="d">quizá luego</span></div>
+      </div>
+      <div class="explain" id="exp" ${S.interes===true?'':'hidden'}>
+        <b>Interés compuesto</b> = tus ahorros generan intereses, y esos intereses generan más intereses. Ahorrando poco cada mes, con los años se convierte en mucho.
+      </div>
+    </div>`,
+    mount: () => { bindYesNo('interes', ()=>{ const e=document.getElementById('exp'); if(e) e.hidden = S.interes!==true; }); },
+    canNext:()=> S.interes!==null, skippable:true
+  },
+  { // 6 resumen
+    render: () => {
+      const g = sumGastos(), queda = S.sueldo - g, pct = S.sueldo>0 ? Math.round(queda/S.sueldo*100) : 0;
+      const nec = S.sueldo*.5, ocio = S.sueldo*.3, aho = S.sueldo*.2;
+      const acts = [];
+      acts.push(`Tu sueldo y gastos ya están metidos`);
+      if(S.prestamos) acts.push(`Sección de <b>Préstamos</b> lista para tus cuotas`);
+      acts.push(S.invertir ? `Pestaña <b>Inversiones</b> activada` : `Inversiones oculto (más simple)`);
+      if(S.interes) acts.push(`Pestaña <b>Interés compuesto</b> activada`);
+      return `<div class="step">
+        <h2>Tu perfil está listo</h2>
+        <p class="sub">Esto es lo que verás al empezar:</p>
+        <div class="balance">
+          <div class="k">Te queda al mes</div>
+          <div class="big ${queda>=0?'pos':'neg'}">${eur(queda)}</div>
+          <div class="row"><span>Entra</span><b>${eur(S.sueldo)}</b></div>
+          <div class="row"><span>Gastos fijos</span><b>−${eur(g)}</b></div>
+          ${S.sueldo>0?`<div class="row"><span>Ahorro</span><b class="${queda>=0?'pos':'neg'}">${pct}%</b></div>`:''}
+        </div>
+        ${S.sueldo>0?`<div class="k" style="font-size:13px;color:var(--muted)">Reparto sugerido 50/30/20</div>
+        <div class="rule">
+          <div><div class="p">${eur(nec)}</div><div class="l">Necesario</div></div>
+          <div><div class="p">${eur(ocio)}</div><div class="l">Ocio</div></div>
+          <div><div class="p">${eur(aho)}</div><div class="l">Ahorro</div></div>
+        </div>`:''}
+        <ul class="acts">${acts.map(a=>`<li><span class="tick">✓</span><span>${a}</span></li>`).join('')}</ul>
+      </div>`;
+    },
+    next:'¡Empezar!', canNext:()=>true, skippable:false, last:true
+  },
+];
+
+let i = 0;
+const body = document.getElementById('body');
+const foot = document.getElementById('foot');
+
+function draw(){
+  const st = steps[i];
+  document.getElementById('bar').style.width = (i/(steps.length-1)*100)+'%';
+  document.getElementById('stepn').textContent = (i>0 && !st.last) ? `Paso ${i} de ${steps.length-2}` : '';
+  body.innerHTML = st.render();
+  st.mount && st.mount();
+  refreshFoot();
+  body.scrollTop = 0;
+}
+function refreshFoot(){
+  const st = steps[i];
+  const back = i>0 ? `<button class="btn ghost" id="back">‹</button>` : '';
+  const skip = st.skippable ? `<button class="link" id="skip">Lo hago luego</button>` : '';
+  foot.innerHTML = `${back}${skip}<button class="btn primary" id="next" ${st.canNext()?'':'disabled'}>${st.next||'Siguiente'}</button>`;
+  const b=document.getElementById('back'); if(b) b.onclick=()=>{ i--; draw(); };
+  const s=document.getElementById('skip'); if(s) s.onclick=()=>advance(true);
+  document.getElementById('next').onclick=()=>advance(false);
+}
+function advance(skipped){
+  const st = steps[i];
+  if(st.last){ finish(); return; }
+  if(!skipped && !st.canNext()) return;
+  i++; draw();
+}
+function finish(){
+  document.getElementById('bar').style.width='100%';
+  document.getElementById('stepn').textContent='';
+  body.innerHTML = `<div class="done"><div class="big">🎉</div><h2>¡Todo listo!</h2>
+    <p class="sub">Tu Personal Balance está configurado. (Esto es una prueba — en la app real te llevaría al Resumen.)</p></div>`;
+  foot.innerHTML = `<button class="btn ghost" id="again" style="flex:1">↺ Repetir la prueba</button>`;
+  document.getElementById('again').onclick=()=>{ i=0; S.sueldo=0; S.gastos={}; S.prestamos=S.invertir=S.interes=null; draw(); };
+}
+function bindYesNo(key, extra){
+  document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
+    S[key] = o.dataset.v==='1';
+    document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
+    o.classList.add('sel');
+    extra && extra(); refreshFoot();
+  });
+}
+// tema
+const tb=document.getElementById('themeBtn');
+tb.onclick=()=>{ const r=document.documentElement; const cur=r.getAttribute('data-theme'); r.setAttribute('data-theme', cur==='light'?'dark':'light'); };
+
+draw();
+</script>
