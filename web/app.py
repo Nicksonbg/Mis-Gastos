@@ -26,7 +26,7 @@ from store import DEV, store
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 12 * 1024 * 1024  # fotos y copias de seguridad
 
-APP_VERSION = "web-88"
+APP_VERSION = "web-89"
 FB_CFG = {
     "apiKey": "AIzaSyDCJX-0ByjCWV-mtH-WNop5-6wVF76JBAs",
     "authDomain": "personal-balance-dccca.firebaseapp.com",
@@ -395,6 +395,17 @@ def login():
 def salir():
     resp = make_response(render_template("logout.html", **ctx(None)))
     resp.delete_cookie("pb_token")
+    return resp
+
+
+@app.get("/sw.js")
+def sw_js():
+    # Service worker servido desde la raíz para que su ámbito cubra toda la web
+    # (necesario para que la web sea instalable en Android/Chrome).
+    resp = make_response(app.send_static_file("sw.js"))
+    resp.headers["Content-Type"] = "application/javascript"
+    resp.headers["Service-Worker-Allowed"] = "/"
+    resp.headers["Cache-Control"] = "no-cache"
     return resp
 
 
