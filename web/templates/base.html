@@ -6,23 +6,30 @@
  ('inversiones','tab_inv','<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'),
  ('interes','tab_interes','<path d="M5 19 19 5"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>'),
  ('datos','tab_datos','<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>')] %}
-{% macro navlinks() %}{% if admin %}<a href="{{ url_for('panel') }}" class="{{ 'on' if tab=='admin' }}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8-8 10-4.6-2-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>{{ t('pa_nav_admin') }}</span></a>{% endif %}{% for k,lbl,ic in NAV if k!='inversiones' or show_inv %}<a href="{{ url_for(k) }}" class="{{ 'on' if tab==k }}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ ic|safe }}</svg><span>{{ t(lbl) }}</span></a>{% endfor %}{% endmacro %}
+{% macro navlinks() %}{% if admin %}<a href="{{ url_for('panel') }}" class="{{ 'on' if tab=='admin' }}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8-8 10-4.6-2-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>{{ t('pa_nav_admin') }}</span></a>{% endif %}{% for k,lbl,ic in NAV if (k!='inversiones' or show_inv) and (k!='interes' or show_int) %}<a href="{{ url_for(k) }}" class="{{ 'on' if tab==k }}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ ic|safe }}</svg><span>{{ t(lbl) }}</span></a>{% endfor %}{% endmacro %}
 <body data-page="app" data-dev="{{ '1' if dev else '0' }}" data-fb='{{ fb_cfg }}'>
 <header>
   <a class="avatar" href="{{ url_for('perfil') }}" title="{{ t('tab_perfil') }}">{% if avatar.img %}<img alt="" src="{{ avatar.img }}">{% else %}{{ avatar.txt }}{% endif %}</a>
-  <h1>💶 Personal Balance <span class="sync">{{ 'web' }}</span></h1>
+  <h1>Personal Balance</h1>
   <nav id="nav-top">{{ navlinks() }}</nav>
+  <button class="ojo{{ ' off' if oculto }}" id="ojo" type="button" title="{{ t('oc_off' if oculto else 'oc_on') }}" aria-label="{{ t('oc_off' if oculto else 'oc_on') }}" aria-pressed="{{ 'true' if oculto else 'false' }}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="raya" d="M4 4l16 16"/></svg></button>
 </header>
-<nav id="nav" style="--ncols:{{ (6 if show_inv else 5) + (1 if admin else 0) }}">{{ navlinks() }}</nav>
+<nav id="nav" style="--ncols:{{ 4 + (1 if show_int else 0) + (1 if show_inv else 0) + (1 if admin else 0) }}">{{ navlinks() }}</nav>
 <main>
   {% if msg %}<div class="flash">{{ t(msg) }}</div>{% endif %}
   {% if err %}<div class="flash bad">{{ t(err) }}</div>{% endif %}
   {% block main %}{% endblock %}
 </main>
+<script>window.PB_OC={{ oculto|tojson }};window.PB_CUR="{{ moneda }}"</script>
+<script src="{{ url_for('static', filename='movimiento.js') }}?v={{ version }}"></script>
 {% block dialogs %}{% endblock %}
 <script>
 // Mantener la posición al volver tras guardar
 addEventListener('beforeunload',()=>{try{sessionStorage.setItem('pb-y:'+location.pathname,scrollY)}catch(e){}});
+try{localStorage.setItem('pb-ya','1')}catch(e){}
+// Ojo: tapar o enseñar los importes en este navegador
+document.getElementById('ojo').onclick=()=>{document.cookie='pb_oculto='+(PB_OC?'0':'1')+';path=/;max-age=31536000;samesite=lax'+(location.protocol==='https:'?';secure':'');location.reload()};
+addEventListener('scroll',()=>document.body.classList.toggle('baja',scrollY>6),{passive:true});
 addEventListener('DOMContentLoaded',()=>{try{const y=sessionStorage.getItem('pb-y:'+location.pathname);if(y&&!location.hash)scrollTo(0,+y)}catch(e){}
   // Las casillas envían su formulario al cambiar
   document.querySelectorAll('input[data-autosubmit]').forEach(c=>c.addEventListener('change',()=>{const f=c.form;f.querySelector('[name=on]').value=c.checked?'1':'0';f.requestSubmit()}));
@@ -34,6 +41,11 @@ addEventListener('DOMContentLoaded',()=>{try{const y=sessionStorage.getItem('pb-
   try{var _tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(_tz)document.cookie='pb_tz='+encodeURIComponent(_tz)+';path=/;max-age=31536000;samesite=Lax'}catch(e){}
 });
 </script>
+<script>
+// Si hay una versión nueva, la página se actualiza sola al volver a ella (nunca a mitad de algo escrito)
+document.addEventListener('visibilitychange',async()=>{if(document.hidden)return;try{const r=await(await fetch('/version',{cache:'no-store'})).json();
+  if(r.v&&r.v!=="{{ version }}"){const ya=()=>document.querySelector('dialog[open],body.en-onb,input:focus,textarea:focus')?setTimeout(ya,1500):location.reload();ya()}}catch(e){}});
+</script>
 <dialog id="dlg-ok"><form method="dialog">
   <h3 id="dlg-ok-t"></h3><p id="dlg-ok-m" class="muted"></p>
   <div class="row" style="margin-top:8px"><span class="spacer"></span><button class="btn ghost" value="cancel">{{ t('cancel') }}</button><button class="btn danger" value="ok">{{ t('accept') }}</button></div>
@@ -41,7 +53,7 @@ addEventListener('DOMContentLoaded',()=>{try{const y=sessionStorage.getItem('pb-
 <script>window.PB_AGENT={api:'{{ url_for('api_agent') }}',getToken:async()=>{try{await window.pbFresh?.()}catch(e){}return null},onChange:()=>setTimeout(()=>location.reload(),900)}</script>
 <script src="{{ url_for('static', filename='agent.js') }}?v={{ version }}" defer></script>
 {% include "_i18n.html" %}
-<script>(function(){var S={},N=0;var IGN=/chrome:\s*call method|window message[^]*timed out|extension context invalidated|resizeobserver loop|chrome-extension:\/\/|moz-extension:\/\/|safari-extension:\/\//i;function rep(m,s,d){try{if(N>25)return;if(IGN.test((m||'')+' '+(s||''))||/^script error\.?$/i.test(m||''))return;var k=(m||'')+'|'+(d||'');if(S[k])return;S[k]=1;N++;fetch('/api/error',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg:String(m||'').slice(0,500),stack:String(s||'').slice(0,2000),donde:String(d||location.pathname).slice(0,160),plat:'web'})}).catch(function(){})}catch(e){}}
+<script>(function(){var S={},N=0;var IGN=/view ?transition|transition was|chrome:\s*call method|window message[^]*timed out|extension context invalidated|resizeobserver loop|chrome-extension:\/\/|moz-extension:\/\/|safari-extension:\/\//i;function rep(m,s,d){try{if(N>25)return;if(IGN.test((m||'')+' '+(s||''))||/^script error\.?$/i.test(m||''))return;var k=(m||'')+'|'+(d||'');if(S[k])return;S[k]=1;N++;fetch('/api/error',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({msg:String(m||'').slice(0,500),stack:String(s||'').slice(0,2000),donde:String(d||location.pathname).slice(0,160),plat:'web'})}).catch(function(){})}catch(e){}}
 window.addEventListener('error',function(e){rep(e.message,e.error&&e.error.stack,location.pathname)});
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;rep((r&&r.message)||String(r),r&&r.stack,'promise '+location.pathname)});})();</script>
 {% if user %}

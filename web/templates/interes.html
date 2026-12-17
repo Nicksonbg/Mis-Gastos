@@ -86,7 +86,7 @@
   let IC={m:200,y:20,p:0,r:1,f:0,u:0,real:false,gt:100000,gy:15,r2:1,tab:'sim'};
   try{IC=Object.assign(IC,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(IC))}catch(e){}};
-  const eur=v=>new Intl.NumberFormat(LOC,{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(Math.round(+v||0));
+  const eur=v=>new Intl.NumberFormat(LOC,{style:'currency',currency:window.PB_CUR||'EUR',currencyDisplay:'narrowSymbol',maximumFractionDigits:0}).format(Math.round(+v||0));
   const pct=v=>new Intl.NumberFormat(LOC,{maximumFractionDigits:2}).format(v);
   const years=n=>sub(n===1?T.n1:T.nn,{n});
   const rlabels=[T.r1,T.r2,T.r3];

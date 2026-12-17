@@ -1,1 +1,1 @@
-{% macro gchips(tabn) %}<div class="chips" style="margin-bottom:14px">{% for k,l in [('fijos','g_t_fijos'),('dia','g_t_dia'),('pres','g_t_pres')] %}<a href="{{ url_for('gastos', t=k) }}" class="{{ 'on' if tabn==k }}">{{ t(l) }}</a>{% endfor %}</div>{% endmacro %}
+{% macro gchips(tabn) %}<div class="utabs">{% for k,l in [('dia','g_t_dia'),('fijos','g_t_fijos'),('ing','g_t_ing'),('pres','g_t_pres')] %}<a href="{{ url_for('gastos', t=k) }}" class="{{ 'on' if tabn==k }}"{% if tabn==k %} aria-current="page"{% endif %}>{{ t(l) }}</a>{% endfor %}</div>{% endmacro %}

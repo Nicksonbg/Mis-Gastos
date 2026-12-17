@@ -1,5 +1,17 @@
 {% include "_head.html" %}
 <body data-page="login" data-dev="{{ '1' if dev else '0' }}" data-fb='{{ fb_cfg }}'>
+<div id="land" class="hidden"><div class="la">
+  <div class="la-top"><img src="{{ url_for('static', filename='icon-180.png') }}?v=2" width="40" height="40" alt=""><b>Personal Balance</b><span class="spacer"></span><button class="btn ghost sm" type="button" data-land="login" >{{ t('a_login') }}</button></div>
+  <div class="la-hero"><div><h1 >{{ t('la_h') }}</h1><p >{{ t('la_p') }}</p>
+    <div class="la-b"><a class="btn" style="text-decoration:none" href="https://nicksonbg.github.io/Mis-Gastos/#demo">{{ t('la_demo') }}</a><button class="btn ghost" type="button" data-land="register" >{{ t('a_register') }}</button></div></div>
+    <img class="la-s" src="{{ url_for('static', filename='capturas/resumen.jpg') }}" width="390" height="760" alt="{{ t('la_img') }}"></div>
+  <div class="la-f"><div><h2 >{{ t('la_1t') }}</h2><p >{{ t('la_1p') }}</p><img class="la-s" src="{{ url_for('static', filename='capturas/importar.jpg') }}" width="390" height="760" alt="{{ t('la_img') }}" loading="lazy"></div>
+    <div><h2 >{{ t('la_2t') }}</h2><p >{{ t('la_2p') }}</p><img class="la-s" src="{{ url_for('static', filename='capturas/pagos.jpg') }}" width="390" height="760" alt="{{ t('la_img') }}" loading="lazy"></div></div>
+  <div class="la-k"><h2 >{{ t('la_3t') }}</h2><p >{{ t('la_3p') }}</p><a class="btn" style="text-decoration:none" href="https://nicksonbg.github.io/Mis-Gastos/#demo">{{ t('la_demo') }}</a></div>
+  <p class="la-pie"><a href="{{ url_for('privacidad') }}">{{ t('priv_pol') }}</a></p>
+</div></div>
+<script>(function(){const L=document.getElementById('land');let ya=false;try{ya=localStorage.getItem('pb-ya')||sessionStorage.getItem('pb-why')||matchMedia('(display-mode:standalone)').matches||navigator.standalone}catch(e){}
+if(!ya)L.classList.remove('hidden');L.addEventListener('click',e=>{const b=e.target.closest('[data-land]');if(!b)return;L.classList.add('hidden');const s=document.getElementById(b.dataset.land==='register'?'seg-reg':'seg-login');if(s)s.click()})})()</script>
 <div id="auth" style="position:static;min-height:100vh">
  <div class="auth-card">
   <div class="banner" style="display:flex;gap:16px;align-items:center"><img src="{{ url_for('static', filename='icon-180.png') }}" width="64" height="64" alt="" style="border-radius:16px;flex:none"><div><h1>Personal Balance</h1><p>{{ t('a_intro') }}</p></div></div>

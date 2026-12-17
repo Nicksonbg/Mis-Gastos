@@ -1,0 +1,632 @@
+{
+ "imp_btn": [
+  "Importar",
+  "Import",
+  "Импорт"
+ ],
+ "imp_t": [
+  "Importar del banco",
+  "Import from bank",
+  "Импорт от банка"
+ ],
+ "imp_intro": [
+  "Descarga los movimientos en la web o la app de tu banco y elígelos aquí. Puedes subir varios archivos a la vez.",
+  "Download your transactions from your bank's site or app and choose them here. You can add several files at once.",
+  "Изтегли движенията от банката и ги избери тук. Можеш да качиш няколко файла наведнъж."
+ ],
+ "imp_file": [
+  "Elegir PDF, Excel o CSV",
+  "Choose PDF, Excel or CSV",
+  "Избери PDF, Excel или CSV"
+ ],
+ "imp_priv": [
+  "El archivo se lee en tu dispositivo. No se sube a ningún sitio.",
+  "The file is read on your device. It isn't uploaded anywhere.",
+  "Файлът се чете на устройството ти. Не се качва никъде."
+ ],
+ "imp_col_f": [
+  "Fecha",
+  "Date",
+  "Дата"
+ ],
+ "imp_col_c": [
+  "Concepto",
+  "Concept",
+  "Описание"
+ ],
+ "imp_col_i": [
+  "Importe",
+  "Amount",
+  "Сума"
+ ],
+ "imp_dup": [
+  "ya está",
+  "already in",
+  "вече е"
+ ],
+ "imp_income": [
+  "ingreso",
+  "income",
+  "приход"
+ ],
+ "imp_go": [
+  "Guardar {n}",
+  "Save {n}",
+  "Запази {n}"
+ ],
+ "imp_none": [
+  "No hay movimientos para importar.",
+  "Nothing to import.",
+  "Няма какво да се импортира."
+ ],
+ "imp_ok": [
+  "Guardados {g} gastos y {i} ingresos ✓",
+  "Saved {g} expenses and {i} income ✓",
+  "Запазени {g} разхода и {i} прихода ✓"
+ ],
+ "imp_badfile": [
+  "No encuentro movimientos en {f}. Prueba con el Excel o el CSV de tu banco.",
+  "I can't find transactions in {f}. Try your bank's Excel or CSV.",
+  "Не намирам движения в {f}. Пробвай с Excel или CSV."
+ ],
+ "imp_sum": [
+  "{n} seleccionados · {a}",
+  "{n} selected · {a}",
+  "{n} избрани · {a}"
+ ],
+ "imp_map_hint": [
+  "Si alguna columna no es la correcta, cámbiala aquí:",
+  "If a column is wrong, change it here:",
+  "Ако колона е грешна, смени я тук:"
+ ],
+ "scan_btn": [
+  "Escanear ticket",
+  "Scan receipt",
+  "Сканирай бележка"
+ ],
+ "welcome": [
+  "Empieza apuntando un gasto o importa el extracto de tu banco desde <b>Gastos mensuales</b>.",
+  "Start by adding an expense, or import your bank statement from <b>Monthly expenses</b>.",
+  "Започни със записване на разход или импортирай извлечение от банката в <b>Месечни разходи</b>."
+ ],
+ "a_intro": [
+  "Tus ingresos, gastos y préstamos, en todos tus dispositivos.",
+  "Your income, expenses and loans, on all your devices.",
+  "Приходите, разходите и заемите ти на всички устройства."
+ ],
+ "g_t_ing": [
+  "Ingresos",
+  "Income",
+  "Приходи"
+ ],
+ "in_queda": [
+  "Te quedan este mes",
+  "Left this month",
+  "Остават ти този месец"
+ ],
+ "in_falta": [
+  "Este mes gastas más de lo que entra",
+  "You're spending more than you earn this month",
+  "Този месец харчиш повече, отколкото получаваш"
+ ],
+ "in_dia": [
+  "Unos {x} al día hasta el {d}",
+  "About {x} a day until the {d}",
+  "Около {x} на ден до {d}"
+ ],
+ "in_usado": [
+  "Ya tienes gastado o comprometido el {p} % de lo que entra",
+  "{p}% of your income is spent or committed",
+  "Изхарчени или ангажирани са {p} % от приходите"
+ ],
+ "in_lbl": [
+  "Ingresos",
+  "Income",
+  "Приходи"
+ ],
+ "in_gastos": [
+  "Gastos",
+  "Expenses",
+  "Разходи"
+ ],
+ "in_cta": [
+  "Añadir mis ingresos",
+  "Add my income",
+  "Добави приходите ми"
+ ],
+ "in_cta_t": [
+  "Apunta lo que ganas y verás cuánto te queda cada mes.",
+  "Add what you earn to see how much is left each month.",
+  "Запиши колко получаваш и ще видиш колко ти остава."
+ ],
+ "in_add": [
+  "+ Añadir ingreso",
+  "+ Add income",
+  "+ Добави приход"
+ ],
+ "in_new": [
+  "Nuevo ingreso",
+  "New income",
+  "Нов приход"
+ ],
+ "in_edit": [
+  "Editar ingreso",
+  "Edit income",
+  "Редакция на приход"
+ ],
+ "in_fijo": [
+  "Cada mes",
+  "Every month",
+  "Всеки месец"
+ ],
+ "in_una": [
+  "Una vez",
+  "Once",
+  "Еднократно"
+ ],
+ "in_f_dia": [
+  "Día de cobro (1-31)",
+  "Day you get paid (1-31)",
+  "Ден на получаване (1-31)"
+ ],
+ "in_vacio": [
+  "No hay ingresos este mes. Añade tu nómina o cualquier otro cobro.",
+  "No income this month. Add your salary or any other payment.",
+  "Няма приходи този месец. Добави заплата или друг приход."
+ ],
+ "in_tot": [
+  "Total de ingresos",
+  "Total income",
+  "Общо приходи"
+ ],
+ "in_ph": [
+  "Nómina, alquiler, venta…",
+  "Salary, rent, sale…",
+  "Заплата, наем, продажба…"
+ ],
+ "in_borrar": [
+  "¿Borrar el ingreso «{n}»?",
+  "Delete income “{n}”?",
+  "Да се изтрие ли приходът „{n}“?"
+ ],
+ "in_nota": [
+  "Los ingresos de cada mes se suman solos. No hace falta apuntarlos otra vez.",
+  "Monthly income is added automatically. No need to enter it again.",
+  "Месечните приходи се добавят сами."
+ ],
+ "pa_t": [
+  "Tu patrimonio",
+  "Your net worth",
+  "Нетно състояние"
+ ],
+ "pa_nota": [
+  "Lo que tienes menos lo que debes",
+  "What you have minus what you owe",
+  "Това, което имаш, минус това, което дължиш"
+ ],
+ "pa_cta": [
+  "Cuentas",
+  "Accounts",
+  "Сметки"
+ ],
+ "pa_inv": [
+  "Inversiones",
+  "Investments",
+  "Инвестиции"
+ ],
+ "pa_pres": [
+  "Préstamos pendientes",
+  "Outstanding loans",
+  "Оставащи заеми"
+ ],
+ "pa_edit": [
+  "Editar cuentas",
+  "Edit accounts",
+  "Редактирай сметките"
+ ],
+ "pa_add": [
+  "Añadir el saldo de mis cuentas",
+  "Add my account balances",
+  "Добави салдата ми"
+ ],
+ "pa_dlg": [
+  "Tus cuentas",
+  "Your accounts",
+  "Твоите сметки"
+ ],
+ "pa_dlg_p": [
+  "Escribe el saldo de cada cuenta. También se actualiza al importar el extracto del banco.",
+  "Enter each account's balance. It also updates when you import a bank statement.",
+  "Въведи салдото на всяка сметка. Обновява се и при импорт от банката."
+ ],
+ "pa_nom": [
+  "Nombre",
+  "Name",
+  "Име"
+ ],
+ "pa_saldo": [
+  "Saldo (€)",
+  "Balance (€)",
+  "Салдо (€)"
+ ],
+ "pa_mas": [
+  "+ Otra cuenta",
+  "+ Another account",
+  "+ Още една сметка"
+ ],
+ "pa_sin": [
+  "Sin contar {n} inversión sin precio",
+  "Excludes {n} investment without a price",
+  "Без {n} инвестиция без цена"
+ ],
+ "oc_on": [
+  "Ocultar importes",
+  "Hide amounts",
+  "Скрий сумите"
+ ],
+ "oc_off": [
+  "Mostrar importes",
+  "Show amounts",
+  "Покажи сумите"
+ ],
+ "de_out": [
+  "Salir",
+  "Exit",
+  "Изход"
+ ],
+ "la_h": [
+  "Sabe cuánto te queda este mes",
+  "Know how much you have left this month",
+  "Виж колко ти остава този месец"
+ ],
+ "la_p": [
+  "Apunta lo que ganas y lo que pagas. La app descuenta recibos, préstamos y compras, y te dice lo que puedes gastar.",
+  "Add what you earn and what you pay. The app takes off bills, loans and purchases and tells you what you can spend.",
+  "Запиши какво получаваш и какво плащаш. Приложението приспада сметки, заеми и покупки и ти казва колко можеш да похарчиш."
+ ],
+ "la_demo": [
+  "Probar sin registrarme",
+  "Try it without an account",
+  "Пробвай без регистрация"
+ ],
+ "la_1t": [
+  "Sube el extracto del banco",
+  "Upload your bank statement",
+  "Качи извлечението от банката"
+ ],
+ "la_1p": [
+  "En PDF, Excel o CSV. La app saca los gastos y los ingresos, y tú revisas antes de guardar.",
+  "PDF, Excel or CSV. The app pulls out expenses and income, and you check them before saving.",
+  "PDF, Excel или CSV. Приложението извлича разходите и приходите, а ти преглеждаш преди запис."
+ ],
+ "la_2t": [
+  "Recibos y préstamos bajo control",
+  "Bills and loans under control",
+  "Сметки и заеми под контрол"
+ ],
+ "la_2p": [
+  "Ves qué falta por pagar, cuánto debes y cuándo terminas. Si quieres, te avisa el día antes.",
+  "See what's still to pay, how much you owe and when you finish. It can remind you the day before.",
+  "Виждаш какво остава за плащане, колко дължиш и кога приключваш. Може да ти напомни предния ден."
+ ],
+ "la_3t": [
+  "Sin dar las claves del banco",
+  "No bank passwords",
+  "Без банкови пароли"
+ ],
+ "la_3p": [
+  "El extracto se lee en tu dispositivo. Nunca te pedimos las claves ni entramos en tu cuenta.",
+  "Your statement is read on your device. We never ask for passwords or access your account.",
+  "Извлечението се чете на устройството ти. Никога не искаме пароли."
+ ],
+ "la_img": [
+  "Captura de la app con datos inventados",
+  "App screenshot with made-up data",
+  "Екран от приложението с измислени данни"
+ ],
+ "imp_ej": [
+  "¿Sin archivo a mano? Prueba con uno inventado:",
+  "No file handy? Try a made-up one:",
+  "Нямаш файл? Пробвай с измислен:"
+ ],
+ "imp_ej_pdf": [
+  "PDF de ejemplo",
+  "Sample PDF",
+  "Примерен PDF"
+ ],
+ "imp_ej_xls": [
+  "Excel de ejemplo",
+  "Sample Excel",
+  "Примерен Excel"
+ ],
+ "imp_ley": [
+  "Leyendo {f}…",
+  "Reading {f}…",
+  "Чета {f}…"
+ ],
+ "imp_scan": [
+  "{f} es una imagen escaneada y no se puede leer. Descarga el PDF original o el Excel desde tu banco.",
+  "{f} is a scanned image and can't be read. Download the original PDF or Excel from your bank.",
+  "{f} е сканирано изображение и не може да се прочете. Изтегли оригиналния PDF или Excel."
+ ],
+ "imp_pass": [
+  "{f} tiene contraseña. Guárdalo sin contraseña o usa el Excel o el CSV.",
+  "{f} is password-protected. Save it without a password or use Excel or CSV.",
+  "{f} е с парола. Запази го без парола или използвай Excel или CSV."
+ ],
+ "imp_lib": [
+  "No se pudo cargar el lector. Comprueba tu conexión.",
+  "Couldn't load the reader. Check your connection.",
+  "Четецът не се зареди. Провери връзката."
+ ],
+ "imp_s_g": [
+  "{n} gastos · {a}",
+  "{n} expenses · {a}",
+  "{n} разхода · {a}"
+ ],
+ "imp_s_i": [
+  "{n} ingresos · {a}",
+  "{n} income · {a}",
+  "{n} прихода · {a}"
+ ],
+ "imp_s_no": [
+  "{n} sin marcar",
+  "{n} not selected",
+  "{n} неизбрани"
+ ],
+ "imp_r_dup": [
+  "Parece que ya lo tienes",
+  "Looks like you already have it",
+  "Изглежда вече го имаш"
+ ],
+ "imp_r_fijo": [
+  "Ya está en Fijos: {n}",
+  "Already in Fixed: {n}",
+  "Вече е във Фиксирани: {n}"
+ ],
+ "imp_r_ing": [
+  "Ya está en Ingresos: {n}",
+  "Already in Income: {n}",
+  "Вече е в Приходи: {n}"
+ ],
+ "imp_col_map": [
+  "Cambiar columnas",
+  "Change columns",
+  "Смени колоните"
+ ],
+ "imp_ca": [
+  "Cargo y abono",
+  "Debit and credit",
+  "Дебит и кредит"
+ ],
+ "imp_saldo": [
+  "Guardar también el saldo: {x} a {d}",
+  "Also save the balance: {x} on {d}",
+  "Запази и салдото: {x} към {d}"
+ ],
+ "imp_cta": [
+  "Mi cuenta",
+  "My account",
+  "Моята сметка"
+ ],
+ "imp_all": [
+  "Marcar todo",
+  "Select all",
+  "Избери всички"
+ ],
+ "ob_h": [
+  "Te damos la bienvenida",
+  "Welcome",
+  "Добре дошъл"
+ ],
+ "ob_p": [
+  "Unas pocas preguntas y la app queda lista. Tardas un minuto.",
+  "A few questions and the app is ready. It takes a minute.",
+  "Няколко въпроса и приложението е готово. Отнема минута."
+ ],
+ "ob_mon": [
+  "Moneda",
+  "Currency",
+  "Валута"
+ ],
+ "ob_mon_n": [
+  "Cambiarla no convierte lo que ya has apuntado.",
+  "Changing it doesn't convert what you've already entered.",
+  "Смяната не превалутира вече записаното."
+ ],
+ "ob_start": [
+  "Empezar",
+  "Start",
+  "Започни"
+ ],
+ "ob_next": [
+  "Siguiente",
+  "Next",
+  "Напред"
+ ],
+ "ob_skip": [
+  "Lo hago luego",
+  "I'll do it later",
+  "По-късно"
+ ],
+ "ob_back": [
+  "Atrás",
+  "Back",
+  "Назад"
+ ],
+ "ob_end": [
+  "Ir a mi resumen",
+  "Go to my summary",
+  "Към обобщението"
+ ],
+ "ob_step": [
+  "Paso {a} de {b}",
+  "Step {a} of {b}",
+  "Стъпка {a} от {b}"
+ ],
+ "ob1_h": [
+  "Tus ingresos al mes",
+  "Your monthly income",
+  "Месечните ти приходи"
+ ],
+ "ob1_p": [
+  "Lo que entra en un mes normal. Con esto la app calcula cuánto te queda.",
+  "What comes in on a normal month. The app uses it to work out what's left.",
+  "Колко влиза в обикновен месец. С това приложението смята колко ти остава."
+ ],
+ "ob1_n": [
+  "Puedes cambiarlo cuando quieras.",
+  "You can change it any time.",
+  "Можеш да го промениш по всяко време."
+ ],
+ "ob2_h": [
+  "Tus gastos fijos",
+  "Your fixed expenses",
+  "Фиксираните ти разходи"
+ ],
+ "ob2_p": [
+  "Lo que pagas todos los meses. Rellena los que tengas y añade los tuyos.",
+  "What you pay every month. Fill in the ones you have and add your own.",
+  "Какво плащаш всеки месец. Попълни своите и добави други."
+ ],
+ "ob2_1": [
+  "Alquiler o hipoteca",
+  "Rent or mortgage",
+  "Наем или ипотека"
+ ],
+ "ob2_2": [
+  "Luz, agua y gas",
+  "Power, water and gas",
+  "Ток, вода и газ"
+ ],
+ "ob2_3": [
+  "Móvil e internet",
+  "Phone and internet",
+  "Телефон и интернет"
+ ],
+ "ob2_4": [
+  "Suscripciones",
+  "Subscriptions",
+  "Абонаменти"
+ ],
+ "ob2_5": [
+  "Gimnasio",
+  "Gym",
+  "Фитнес"
+ ],
+ "ob2_o": [
+  "Otro gasto",
+  "Other expense",
+  "Друг разход"
+ ],
+ "ob2_a": [
+  "+ Añadir otro gasto",
+  "+ Add another",
+  "+ Добави друг"
+ ],
+ "ob2_t": [
+  "Total al mes",
+  "Monthly total",
+  "Общо на месец"
+ ],
+ "ob3_h": [
+  "¿Tienes préstamos?",
+  "Do you have loans?",
+  "Имаш ли заеми?"
+ ],
+ "ob3_p": [
+  "Un coche a plazos, un préstamo personal, la hipoteca… La app lleva la cuenta de las cuotas.",
+  "A car loan, a personal loan, the mortgage… The app keeps track of the payments.",
+  "Кола на изплащане, личен заем, ипотека… Приложението следи вноските."
+ ],
+ "ob3_s": [
+  "Los añado después",
+  "I'll add them later",
+  "Ще ги добавя после"
+ ],
+ "ob3_n": [
+  "No tengo ninguno",
+  "I have none",
+  "Нямам"
+ ],
+ "ob4_h": [
+  "¿Quieres seguir tus inversiones?",
+  "Do you want to track investments?",
+  "Искаш ли да следиш инвестиции?"
+ ],
+ "ob4_p": [
+  "Acciones, fondos o cripto, solo para verlas. Si no inviertes, escondemos esa parte.",
+  "Stocks, funds or crypto, view only. If you don't invest, we hide that section.",
+  "Акции, фондове или крипто, само за преглед. Ако не инвестираш, скриваме тази част."
+ ],
+ "ob4_s": [
+  "Mostrar Inversiones",
+  "Show Investments",
+  "Покажи Инвестиции"
+ ],
+ "ob4_n": [
+  "Esconderlas",
+  "Hide them",
+  "Скрий ги"
+ ],
+ "ob5_h": [
+  "¿Te interesa ahorrar a largo plazo?",
+  "Interested in long-term saving?",
+  "Интересува ли те дългосрочно спестяване?"
+ ],
+ "ob5_p": [
+  "La calculadora de interés compuesto te enseña cuánto puede crecer tu dinero con los años.",
+  "The compound interest calculator shows how your money could grow over the years.",
+  "Калкулаторът за сложна лихва показва колко могат да нараснат парите ти."
+ ],
+ "ob5_s": [
+  "Mostrar Interés",
+  "Show Interest",
+  "Покажи Лихва"
+ ],
+ "ob5_n": [
+  "Ahora no",
+  "Not now",
+  "Не сега"
+ ],
+ "ob5_e": [
+  "Interés compuesto: lo que ahorras da intereses, y esos intereses también dan intereses.",
+  "Compound interest: your savings earn interest, and that interest earns interest too.",
+  "Сложна лихва: спестеното носи лихва, а тя също носи лихва."
+ ],
+ "ob6_h": [
+  "Tu dinero, en vivo",
+  "Your money, live",
+  "Парите ти на живо"
+ ],
+ "ob6_p": [
+  "Añade una compra y mira cómo baja lo que te queda.",
+  "Add a purchase and watch what's left go down.",
+  "Добави покупка и виж как намалява остатъкът."
+ ],
+ "ob6_c": [
+  "Concepto",
+  "Description",
+  "Описание"
+ ],
+ "ob6_q": [
+  "Café|Comida|Compra|Gasolina",
+  "Coffee|Lunch|Groceries|Fuel",
+  "Кафе|Обяд|Пазар|Гориво"
+ ],
+ "ob6_add": [
+  "Añadir",
+  "Add",
+  "Добави"
+ ],
+ "ob6_n": [
+  "Lo que añadas aquí se guarda en tu día a día.",
+  "Anything you add here is saved to your day-to-day.",
+  "Добавеното тук се записва в ежедневните разходи."
+ ],
+ "cam_err": [
+  "No se ha podido guardar. Comprueba tu conexión y vuelve a probar.",
+  "Couldn't save. Check your connection and try again.",
+  "Не можа да се запази. Провери връзката и опитай пак."
+ ]
+}

@@ -106,7 +106,7 @@ def system_prompt(lang, nombre):
     return (
         "Eres el asistente de Personal Balance, la app de finanzas personales de "
         f"{nombre or 'el usuario'}. Hoy es {date.today().isoformat()}. "
-        f"Responde siempre en {LANG_NAMES.get(lang, 'español')}, breve y claro, con importes en euros. "
+        f"Responde siempre en {LANG_NAMES.get(lang, 'español')}, breve y claro, con importes en {calc.moneda()}. "
         "Usa las herramientas para consultar los datos reales antes de responder; no inventes cifras. Hay gastos fijos mensuales y gastos del día a día (apuntados uno a uno), y presupuestos mensuales por categoría. "
         "Para cambiar datos usa las herramientas de escritura: la app pedirá confirmación al usuario antes de aplicarlas, "
         "así que llámalas directamente cuando el usuario lo pida (no preguntes «¿quieres que lo haga?» antes), y de una en una. "
@@ -114,6 +114,7 @@ def system_prompt(lang, nombre):
         "Responde SOLO con cifras, nombres y categorías que hayan devuelto las herramientas: nunca inventes categorías, "
         "nunca dejes huecos como «…» o «%» sin número; si te falta un dato, llama antes a la herramienta que lo da. "
         "Si no hay presupuestos, dilo y ofrece crear uno. "
+        "Si el usuario ha apuntado ingresos, te_quedan_este_mes de ver_resumen es lo que puede gastar hasta fin de mes. "
         "Significados: «cuánto pago/gasto al mes» = total_mensual de ver_resumen (todos los gastos fijos, cuotas de préstamos incluidas; "
         "si procede añade aparte lo gastado en el día a día); «cuánto debo» = pendiente de los préstamos. "
         "Si la pregunta tiene varias partes, responde a todas. "
@@ -125,14 +126,14 @@ def system_prompt(lang, nombre):
 
 # ---------- Herramientas ----------
 def _money(v):
-    return f"{r2(v):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".") + " €"
+    return f"{r2(v):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".") + " " + calc.simbolo()
 
 
 NO_MONEY = {"cantidad", "cant", "porcentaje", "n", "n_gastos", "offset", "dia"}
 
 
 def _fmt_money(x, key=None):
-    """Pasa los importes a texto en euros ("1.272,87 €") para que el modelo no se equivoque con miles y decimales."""
+    """Pasa los importes a texto con su moneda ("1.272,87 €") para que el modelo no se equivoque con miles y decimales."""
     if isinstance(x, dict):
         return {k: _fmt_money(v, k) for k, v in x.items()}
     if isinstance(x, list):
@@ -165,7 +166,10 @@ def _run_read(S, name, inp):
             if s["fin"] and (not fin or s["fin"] > fin):
                 fin = s["fin"]
         dia = r2(sum(float(m.get("importe") or 0) for m in calc.movimientos_mes(S, 0)))
-        return {"total_mensual": tm, "total_anual": r2(tm * 12), "n_gastos": len(S["gastos"]), "gastos_dia_a_dia_este_mes": dia,
+        tq = calc.te_quedan(S)
+        return {"ingresos_este_mes": tq["ingresos"] if tq else None, "te_quedan_este_mes": tq["queda"] if tq else None,
+                "saldo_en_cuentas": r2(sum(x["saldo"] for x in S.get("cuentas") or [])) if S.get("cuentas") else None,
+                "total_mensual": tm, "total_anual": r2(tm * 12), "n_gastos": len(S["gastos"]), "gastos_dia_a_dia_este_mes": dia,
                 "mes_actual": {"total": tot, "pagado": pag, "pendiente": r2(tot - pag)},
                 "prestamos": {"pendiente_de_pagar": r2(pend), "ya_pagado": r2(paid), "capital_pendiente": r2(cap),
                               "ultimo_pago": fin, "n": len(S["prestamos"])},

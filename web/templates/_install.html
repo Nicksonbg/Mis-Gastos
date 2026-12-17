@@ -53,7 +53,7 @@ let hidden=false;try{const h=+localStorage.getItem(LK)||0;hidden=Date.now()<h}ca
 let deferred=null;
 const box=document.getElementById('inst'),arrow=document.getElementById('inst-arrow');
 if(!box)return;
-function close(days){box.classList.add('hidden');arrow.classList.add('hidden');try{localStorage.setItem(LK,String(Date.now()+days*864e5))}catch(e){}}
+function close(days){hidden=true;box.classList.add('hidden');arrow.classList.add('hidden');try{localStorage.setItem(LK,String(Date.now()+days*864e5))}catch(e){}}
 document.getElementById('inst-x').onclick=()=>close(3);
 function btn(label,cls,fn){const b=document.createElement('button');b.className='btn'+(cls?' '+cls:'');b.type='button';b.textContent=label;b.onclick=fn;document.getElementById('inst-act').appendChild(b);return b}
 function show(body,{actions=true,arrowPos=null,top=false}={}){

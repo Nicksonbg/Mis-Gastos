@@ -33,7 +33,7 @@
       {% for c in x.rows %}
         <tr class="{{ 'paid' if c.paid }}{{ ' next' if c.next }}"><td><form class="chk-form" method="post" action="{{ url_for('cuota_toggle') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="lid" value="{{ l.id }}"><input type="hidden" name="cid" value="{{ c.id }}"><input type="hidden" name="on" value=""><input type="checkbox" data-autosubmit {{ 'checked' if c.paid }} title="{{ t('marcado_mano') if c.manual else t('auto_fecha') }}"></form>{% if c.manual %} <span class="small muted" title="{{ t('marcado_mano') }}">✋</span>{% endif %}</td>
           <td>{{ fmt_d(c.fecha) }}</td><td class="n">{{ money(c.cuota) }}</td><td class="n hide-sm">{{ money(c.amortizacion) }}</td><td class="n hide-sm">{{ money(c.intereses) }}</td><td class="n">{{ money(c.capitalAntes) }}</td><td class="hide-sm small muted">{{ c.nota or '' }}</td>
-          <td><button class="icon" type="button" onclick="openCuota('{{ l.id }}','{{ c.id }}')" title="{{ t('editar') }}">✏️</button></td></tr>
+          <td><button class="icon" type="button" onclick="openCuota('{{ l.id }}','{{ c.id }}')" title="{{ t('editar') }}">{{ ico.editar|safe }}</button></td></tr>
       {% endfor %}
       </tbody><tfoot><tr><td></td><td>{{ t('tot') }}</td><td class="n">{{ money(s.total) }}</td><td class="n hide-sm">{{ money(s.amortTotal) }}</td><td class="n hide-sm">{{ money(s.intereses) }}</td><td></td><td class="hide-sm"></td><td></td></tr></tfoot></table></div>
       </details>

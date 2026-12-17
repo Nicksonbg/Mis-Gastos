@@ -1,21 +1,31 @@
 {% extends "base.html" %}
 {% block main %}
-<div id="alerts">{% for cls,ic,txt in alerts %}<div class="alert {{ cls }}">{{ ic }} <div>{{ txt|safe }}</div></div>{% endfor %}</div>
+<h2 id="saludo"></h2>
+<div id="alerts">{% for cls,ic,txt in alerts %}<div class="alert {{ cls }}">{{ ic|safe }} <div>{{ txt|safe }}</div></div>{% endfor %}</div>
 <section>
-  {% set h = hero(mr.total) %}
+  {% set h = hero(tq.queda if tq else mr.total) %}
   <div class="card hero">
-    <div class="hero-top"><span class="dot"></span>{{ t('k_mes') }}</div>
-    <div class="hero-val"><span class="cur">€</span>{{ h[0] }}<span class="dec">{{ h[1] }}</span></div>
+    <div class="hero-top"><span class="dot"></span>{{ t('in_queda' if tq else 'k_mes') }}</div>
+    <div class="hero-val{{ ' down' if tq and tq.queda < 0 }}"><span class="cur">{{ simbolo }}</span>{{ h[0] }}<span class="dec">{{ h[1] }}</span></div>
+    {% if tq %}
+    <div class="hero-sub">{% if tq.queda > 0 %}<span class="up">{{ t('in_dia', x=money(tq.por_dia)|replace(',00','')|replace('.00',''), d=tq.fin) }}</span>{% else %}<span class="down">{{ t('in_falta') }}</span>{% endif %}</div>
+    <div style="margin-top:14px"><div class="bar"><i style="width:{{ [tq.pct,100]|min }}%;background:var(--{{ 'bad' if tq.pct>=100 else 'warn' if tq.pct>=85 else 'accent' }})"></i></div><div class="small muted" style="margin-top:6px">{{ t('in_usado', p=tq.pct) }}</div></div>
+    {% else %}
     <div class="hero-sub"><span class="up">{{ t('g_t_fijos') }}: {{ money(mr.f) }}</span>&nbsp;&nbsp;<span class="muted">{{ t('g_t_dia') }}: {{ money(mr.d) }}</span></div>
+    <div id="in-cta"><p class="small muted">{{ t('in_cta_t') }}</p><button class="btn" type="button" id="in-cta-b">{{ t('in_cta') }}</button></div>
+    {% endif %}
     <div class="hero-stats">
+      {% if tq %}<div><div class="lbl">{{ t('in_lbl') }}</div><div class="v up">{{ money(tq.ingresos) }}</div></div>
+      <div><div class="lbl">{{ t('in_gastos') }}</div><div class="v">{{ money(tq.gastado) }}</div><div class="s">{{ t('g_t_fijos') }} {{ money(mr.f) }} · {{ t('g_t_dia') }} {{ money(mr.d) }}</div></div>{% endif %}
       <div><div class="lbl">{{ t('k_este_anio') }}</div><div class="v">{{ money(anio_g) }}</div><div class="s">{{ t('gastos_n', n=n_gastos) }}</div></div>
-      <div><div class="lbl">{{ t('k_deuda') }}</div><div class="v">{{ money(pend) }}</div><div class="s">{{ t('ya_pagado', paid=money(paid), cap=money(cap)) }}</div></div>
-      <div><div class="lbl">{{ t('k_fin') }}</div><div class="v">{{ fmt_d(fin) if fin else '—' }}</div><div class="s">{{ fin_sub }}</div></div>
+      {% if S.prestamos %}<div><div class="lbl">{{ t('k_deuda') }}</div><div class="v">{{ money(pend) }}</div><div class="s">{{ t('ya_pagado', paid=money(paid), cap=money(cap)) }}</div></div>
+      <div><div class="lbl">{{ t('k_fin') }}</div><div class="v">{{ fmt_d(fin) if fin else '—' }}</div><div class="s">{{ fin_sub }}</div></div>{% endif %}
     </div>
   </div>
+  <div class="card" style="margin-top:16px" id="pat-card"></div>
   {% if msum and msum.total %}{% set mn = t('meses').split('|')[msum.mes_n-1] %}
   <div class="card" style="margin-top:16px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)" id="resumen-mes">
-    <h2>📊 {{ t('sum_t', m=mn) }}</h2>
+    <h2>{{ t('sum_t', m=mn) }}</h2>
     <div class="hero-stats" style="margin-top:0">
       <div><div class="lbl">{{ t('sum_total') }}</div><div class="v">{{ money(msum.total) }}</div>{% if msum.dif is not none %}<div class="s" style="color:var(--{{ 'bad' if msum.dif > 0 else 'ok' }})">{{ '+' if msum.dif > 0 else '' }}{{ money(msum.dif) }} {{ t('sum_vs') }}</div>{% endif %}</div>
       <div><div class="lbl">{{ t('sum_fijos') }}</div><div class="v">{{ money(msum.fijos) }}</div></div>
@@ -49,13 +59,13 @@
   {% set MES = t('meses').split('|') %}
   <div class="card" style="margin-top:16px" id="hist">
     <div class="row" style="margin-bottom:10px"><h2 style="margin:0">{{ t('h_hist') }}</h2>
-      <span class="chips"><a href="{{ url_for('resumen', y=hist_y-1) }}#hist" title="{{ t('anio_prev') }}">‹</a><a class="on" href="{{ url_for('resumen', y=hist_y) }}#hist">{{ hist_y }}</a><a href="{{ url_for('resumen', y=hist_y+1) }}#hist" title="{{ t('anio_next') }}">›</a></span>
+      <span class="chips"><a href="{{ url_for('resumen', y=hist_y-1) }}#hist" title="{{ t('anio_prev') }}">{{ ico.ant|safe }}</a><a class="on" href="{{ url_for('resumen', y=hist_y) }}#hist">{{ hist_y }}</a><a href="{{ url_for('resumen', y=hist_y+1) }}#hist" title="{{ t('anio_next') }}">{{ ico.sig|safe }}</a></span>
       <span class="spacer"></span><span class="small muted">{{ t('hist_total', x=money(hist_tot)) }}</span></div>
     {% for r in hist %}{% if r.future %}<div class="hist-row muted"><span class="hist-m">{{ MES[r.mo-1] }}</span><span class="hist-bar"></span><span class="hist-v">—</span></div>{% else %}<a class="hist-row{{ ' on' if r.off == 0 }}" href="{{ url_for('resumen', m=r.off) }}#mes"><span class="hist-m">{{ MES[r.mo-1] }}</span><span class="hist-bar"><i style="width:{{ (r.total/hist_max*100)|round(1) if hist_max else 0 }}%"></i></span><span class="hist-v">{{ money(r.total) }}</span></a>{% endif %}{% endfor %}
   </div>
   <div class="card" style="margin-top:16px;position:relative" id="mes">
     <div class="row" style="margin-bottom:10px"><h2 style="margin:0">{{ t('h_mes') }}</h2>
-      <span class="chips"><a href="{{ url_for('resumen', m=off-1) }}#mes" title="{{ t('mes_prev') }}">‹</a><button type="button" class="on mesweb-lbl" id="mesweb-lbl" data-off="{{ off }}" data-lang="{{ lang }}">{{ mes_lbl }}</button><a href="{{ url_for('resumen', m=off+1) }}#mes" title="{{ t('mes_next') }}">›</a></span>
+      <span class="chips"><a href="{{ url_for('resumen', m=off-1) }}#mes" title="{{ t('mes_prev') }}">{{ ico.ant|safe }}</a><button type="button" class="on mesweb-lbl" id="mesweb-lbl" data-off="{{ off }}" data-lang="{{ lang }}">{{ mes_lbl }}</button><a href="{{ url_for('resumen', m=off+1) }}#mes" title="{{ t('mes_next') }}">{{ ico.sig|safe }}</a></span>
       <div id="mesweb-menu" hidden></div>
       <span class="spacer"></span><span class="small"><span class="pill ok">{{ t('pill_pagado', x=money(mes_pag)) }}</span> <span class="pill warn">{{ t('pill_queda', x=money(mes_tot-mes_pag)) }}</span></span></div>
     <div class="bar" style="margin-bottom:10px"><i style="width:{{ '%.1f'|format(mes_pag/mes_tot*100 if mes_tot else 0) }}%"></i></div>
@@ -113,3 +123,4 @@
 })();
 </script>
 {% endblock %}
+{% block dialogs %}{% include "_nuevo.html" %}{% endblock %}

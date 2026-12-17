@@ -18,7 +18,7 @@
       {% for i in inv %}
         <tr data-id="{{ i.id }}"><td><span class="ai" data-icon></span><b>{{ i.simbolo|upper }}</b> <span class="pill mute">{{ t('tipo_'+i.tipo) }}</span><span data-candle></span><div class="muted small">{{ i.broker or '' }}</div></td>
           <td class="n hide-sm" data-qty></td><td class="n hide-sm" data-px><span class="muted">…</span></td><td class="n" data-val><span class="muted">—</span></td><td class="n" data-gp><span class="muted">—</span></td><td class="n hide-sm" data-ch><span class="muted">—</span></td>
-          <td class="n" style="white-space:nowrap"><button class="icon" type="button" onclick="openInv('{{ i.id }}')" title="{{ t('editar') }}">✏️</button><form class="inline" method="post" action="{{ url_for('inv_delete') }}" data-confirm="{{ t('ask_borrar_inv', n=i.simbolo) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ i.id }}"><button class="icon" title="{{ t('borrar') }}">🗑️</button></form></td></tr>
+          <td class="n" style="white-space:nowrap"><button class="icon" type="button" onclick="openInv('{{ i.id }}')" title="{{ t('editar') }}">{{ ico.editar|safe }}</button><form class="inline" method="post" action="{{ url_for('inv_delete') }}" data-confirm="{{ t('ask_borrar_inv', n=i.simbolo) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ i.id }}"><button class="icon" title="{{ t('borrar') }}">{{ ico.borrar|safe }}</button></form></td></tr>
       {% else %}<tr><td colspan="7" class="muted" style="text-align:center;padding:18px">{{ t('inv_vacio') }}</td></tr>{% endfor %}
       </tbody>
     </table></div>
@@ -42,7 +42,7 @@
       <div class="row" data-wid="{{ w.id }}" data-tipo="{{ w.tipo }}" style="padding:10px 0;border-top:1px solid var(--line);gap:8px;flex-wrap:nowrap">
         <div style="min-width:0"><span class="ai" data-icon></span><b>{{ w.simbolo }}</b> <span class="pill mute">{{ t('tipo_'+w.tipo) }}</span><span data-candle></span></div><span class="spacer"></span>
         <div class="n" style="text-align:right" data-px><span class="muted">…</span></div>
-        <form class="inline" method="post" action="{{ url_for('watch_delete') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ w.id }}"><button class="icon" title="{{ t('borrar') }}">🗑️</button></form>
+        <form class="inline" method="post" action="{{ url_for('watch_delete') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ w.id }}"><button class="icon" title="{{ t('borrar') }}">{{ ico.borrar|safe }}</button></form>
       </div>
     {% else %}<p class="muted small" style="margin:6px 0">{{ t('watch_empty') }}</p>{% endfor %}
     </div>

@@ -14,7 +14,7 @@ import json
 import os
 from datetime import datetime, timezone
 
-from calc import normalize, seed
+from calc import normalize, seed, usar_moneda
 
 DEV = os.environ.get("PB_DEV") == "1"
 
@@ -86,10 +86,14 @@ class FirestoreStore:
         if snap.exists:
             d = snap.to_dict() or {}
             try:
-                return normalize(json.loads(d.get("json") or "{}"))
+                S = normalize(json.loads(d.get("json") or "{}"))
+                usar_moneda(S)
+                return S
             except ValueError:
                 pass
-        return seed()
+        S = normalize({})
+        usar_moneda(S)
+        return S
 
     def save(self, uid, S):
         S = normalize(S)  # saneado antes de guardar (recorta textos, acota listas, números finitos)
@@ -293,7 +297,9 @@ class LocalStore:
             json.dump(d, f, ensure_ascii=False, indent=1)
 
     def load(self, uid):
-        return normalize(self._all().get(uid, {}).get("estado") or {})
+        S = normalize(self._all().get(uid, {}).get("estado") or {})
+        usar_moneda(S)
+        return S
 
     def save(self, uid, S):
         d = self._all()

@@ -10,7 +10,7 @@
       <tbody>
       {% for g in rows %}
         <tr><td>{{ g.concepto }}{% if g.meses_lbl %}<div class="small muted">{{ t('solo_meses', m=g.meses_lbl) }}</div>{% endif %}</td><td class="hide-sm muted">{{ g.categoria or '' }}</td><td class="n hide-sm">{{ g.dia or '—' }}</td><td class="n">{{ money(g.importe) }}</td><td class="n hide-sm muted">{{ dec1(g.pct) }} %</td><td class="hide-sm small">{{ fmt_d(g.hasta) if g.hasta }}</td>
-          <td class="n" style="white-space:nowrap"><button class="icon" type="button" onclick="openGasto('{{ g.id }}')" title="{{ t('editar') }}">✏️</button><form class="inline" method="post" action="{{ url_for('gasto_delete') }}" data-confirm="{{ t('ask_borrar', n=g.concepto) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ g.id }}"><button class="icon" title="{{ t('borrar') }}">🗑️</button></form></td></tr>
+          <td class="n" style="white-space:nowrap"><button class="icon" type="button" onclick="openGasto('{{ g.id }}')" title="{{ t('editar') }}">{{ ico.editar|safe }}</button><form class="inline" method="post" action="{{ url_for('gasto_delete') }}" data-confirm="{{ t('ask_borrar', n=g.concepto) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ g.id }}"><button class="icon" title="{{ t('borrar') }}">{{ ico.borrar|safe }}</button></form></td></tr>
       {% else %}<tr><td colspan="7" class="muted">{{ t('aun_no_gastos') }}</td></tr>{% endfor %}
       </tbody>
       <tfoot><tr><td>{{ t('k_mes') }}</td><td class="hide-sm"></td><td class="hide-sm"></td><td class="n">{{ money(tm) }}</td><td class="n hide-sm">100 %</td><td class="hide-sm"></td><td></td></tr>

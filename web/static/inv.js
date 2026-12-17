@@ -4,11 +4,15 @@
   const D = window.PB_INV; if (!D) return;
   const L = { es: 'es-ES', en: 'en-GB', bg: 'bg-BG' }[D.lang] || 'es-ES';
   const T = (k, p) => { let s = D.tx[k] || k; for (const a in (p || {})) s = s.replace('{' + a + '}', p[a]); return s };
-  const eur = new Intl.NumberFormat(L, { style: 'currency', currency: 'EUR', useGrouping: 'always' });
-  const money = v => eur.format(+v || 0);
+  // Los precios llegan en euros y se pasan a la moneda elegida en Perfil
+  const CUR = window.PB_CUR || 'EUR', OC = !!window.PB_OC;
+  const eur = new Intl.NumberFormat(L, { style: 'currency', currency: CUR, currencyDisplay: 'narrowSymbol', useGrouping: 'always' });
+  const SIM = (eur.formatToParts(0).find(x => x.type === 'currency') || { value: '€' }).value;
+  const money = v => OC ? '•••• ' + SIM : eur.format(+v || 0);
+  const aCur = p => p == null || CUR === 'EUR' ? p : (FX.r && FX.r[CUR] ? p * FX.r[CUR] : null);
   const pctF = v => new Intl.NumberFormat(L, { maximumFractionDigits: 2 }).format(v) + ' %';
   const qtyF = new Intl.NumberFormat(L, { maximumFractionDigits: 8 });
-  const fmtC = (v, c) => { try { return new Intl.NumberFormat(L, { style: 'currency', currency: c }).format(v) } catch (e) { return v.toFixed(2) + ' ' + esc(c) } };
+  const fmtC = (v, c) => { if (OC) return '••••'; try { return new Intl.NumberFormat(L, { style: 'currency', currency: c }).format(v) } catch (e) { return v.toFixed(2) + ' ' + esc(c) } };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const sgn = (v, f) => v == null ? '<span class="muted">—</span>' : `<span style="color:var(--${v >= 0 ? 'ok' : 'bad'})">${v >= 0 ? '+' : ''}${f(v)}</span>`;
   const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k)) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} } };
@@ -38,7 +42,7 @@
   }
   async function refresh() {
     const all = (D.inv || []).concat((D.watch || []).map(w => ({ ...w, moneda: 'USD' }))); if (!all.length || busy) return; busy = true; let bad = 0;
-    try { if (all.some(i => i.tipo === 'divisa' || i.tipo === 'cripto' || ((i.tipo === 'accion' || i.tipo === 'indice') && i.moneda !== 'EUR'))) await getFx() } catch (e) { bad++ }
+    try { if (CUR !== 'EUR' || all.some(i => i.tipo === 'divisa' || i.tipo === 'cripto' || ((i.tipo === 'accion' || i.tipo === 'indice') && i.moneda !== 'EUR'))) await getFx() } catch (e) { bad++ }
     const seen = {};
     await Promise.all(all.map(async i => {
       const k = pk(i); if (seen[k]) return; seen[k] = 1; const sy = String(i.simbolo).toUpperCase();
@@ -55,6 +59,7 @@
   function calc(i) {
     const q = PX[pk(i)]; let p = null, ch = null;
     if (q && q.p > 0) { p = q.p; ch = q.ch } else if (i.tipo === 'accion' && i.precioManual > 0) p = toEur(+i.precioManual, i.moneda || 'USD');
+    p = aCur(p);
     const val = p != null ? p * i.cantidad : null, cost = i.precioCompra > 0 ? i.precioCompra * i.cantidad : null;
     return { p, ch, val, cost, gp: val != null && cost != null ? val - cost : null, hoy: val != null && ch != null ? val - val / (1 + ch / 100) : null, live: !!(q && q.p > 0) };
   }
@@ -83,9 +88,10 @@
     const [o, h, l, cl] = c, H = 26, y = v => (2 + (h - v) / (h - l) * (H - 4)).toFixed(1), top = Math.min(y(o), y(cl)), bh = Math.max(Math.abs(y(o) - y(cl)), 1.5);
     return `<svg width="14" height="${H}" viewBox="0 0 14 ${H}" style="vertical-align:middle;margin-left:6px" aria-hidden="true"><line x1="7" x2="7" y1="${y(h)}" y2="${y(l)}" stroke="${col}" stroke-width="1.5"/><rect x="3" width="8" y="${top}" height="${bh}" rx="1" fill="${col}"/></svg>${pc}`;
   }
-  const hero = v => { const p = new Intl.NumberFormat(L, { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' }).format(v), d = L === 'en-GB' ? '.' : ',', i = p.lastIndexOf(d); return `<span class="cur">€</span>${i < 0 ? p : p.slice(0, i)}<span class="dec">${i < 0 ? '' : p.slice(i)}</span>` };
+  const hero = v => { if (OC) return `<span class="cur">${SIM}</span>••••`; const p = new Intl.NumberFormat(L, { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: 'always' }).format(v), d = L === 'en-GB' ? '.' : ',', i = p.lastIndexOf(d); return `<span class="cur">${SIM}</span>${i < 0 ? p : p.slice(0, i)}<span class="dec">${i < 0 ? '' : p.slice(i)}</span>` };
 
   function render() {
+    if (window.pbInvVal) pbInvVal((D.inv || []).map(i => calc(i).val));
     const body = document.getElementById('inv-body');
     if (body) {
       let V = 0, C = 0, G = 0, H = 0, hasH = false; const byB = {};
@@ -115,7 +121,7 @@
     const wb = document.getElementById('watch-body');
     if (wb) for (const w of D.watch) {
       const row = wb.querySelector(`[data-wid="${CSS.escape(w.id)}"]`); if (!row) continue;
-      const q = PX[pk(w)], p = q && q.p > 0 ? q.p : null, n = natPx({ ...w, moneda: 'USD' });
+      const q = PX[pk(w)], p = q && q.p > 0 ? aCur(q.p) : null, n = natPx({ ...w, moneda: 'USD' });
       row.querySelector('[data-icon]').innerHTML = icon(w.tipo, w.proxy || w.simbolo);
       row.querySelector('[data-candle]').innerHTML = candle(pk(w));
       row.querySelector('[data-px]').innerHTML = n ? fmtC(n.v, n.c) + (p != null ? '<div class="muted small">' + money(p) + '</div>' : '') : p != null ? money(p) : '<span class="muted">—</span>';

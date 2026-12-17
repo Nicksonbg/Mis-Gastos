@@ -10,6 +10,7 @@ import math
 import random
 import re
 import string
+from contextvars import ContextVar
 from datetime import date, timedelta
 
 
@@ -48,13 +49,42 @@ def add_months(iso_str: str, k: int, day: int | None = None) -> str:
     return date(y, m, min(day or d.day, last)).isoformat()
 
 
+# ---------- Moneda ----------
+# La moneda es un ajuste de cada usuario (S.ajustes.moneda). store.load() la fija para la petición en curso.
+MONEDAS = {"EUR": "€", "USD": "$", "GBP": "£", "CHF": "CHF", "PLN": "zł", "MXN": "$", "COP": "$", "ARS": "$", "BRL": "R$"}
+_moneda = ContextVar("moneda", default="EUR")
+
+
+def usar_moneda(S):
+    a = S.get("ajustes") if isinstance(S, dict) else None
+    c = a.get("moneda") if isinstance(a, dict) else None
+    _moneda.set(c if c in MONEDAS else "EUR")
+
+
+def moneda() -> str:
+    return _moneda.get()
+
+
+def simbolo() -> str:
+    return MONEDAS[_moneda.get()]
+
+
+def con_moneda(s: str, delante: bool) -> str:
+    """Pone el símbolo a un número ya escrito: «12,50 €» o «€12.50»."""
+    sy = simbolo()
+    if not delante:
+        return f"{s} {sy}"
+    sep = "\u00a0" if sy[-1].isalpha() else ""
+    return f"-{sy}{sep}{s[1:]}" if s.startswith("-") else f"{sy}{sep}{s}"
+
+
 def seed() -> dict:
     return {"version": 1, "gastos": [], "prestamos": [], "inversiones": [], "watch": [], "movimientos": [], "presupuestos": []}
 
 
 # ---------- Saneado de datos (defensa ante JSON pegado/importado o corrupto) ----------
 _CAPS = {"gastos": 2000, "prestamos": 500, "inversiones": 1000, "watch": 1000,
-         "movimientos": 8000, "presupuestos": 500, "pagos_pendientes": 500}
+         "movimientos": 8000, "presupuestos": 500, "pagos_pendientes": 500, "ingresos": 4000, "cuentas": 100}
 _MAX_CUOTAS = 1200
 _MAX_LINEAS = 300
 
@@ -169,6 +199,23 @@ def normalize(S: dict) -> dict:
     for p in base["presupuestos"]:
         p["categoria"] = _nz_str(p.get("categoria"), 40)
         p["limite"] = _nz_num(p.get("limite"), 0.0, 0, 1e9)
+
+    for x in base["ingresos"]:
+        x["id"] = _nz_str(x.get("id"), 60) or uid()
+        x["concepto"] = _nz_str(x.get("concepto"), 80)
+        x["importe"] = _nz_num(x.get("importe"), 0.0, 0, 1e9)
+        x["fijo"] = x.get("fijo") is True
+        if x["fijo"]:
+            x["dia"] = _nz_day(x.get("dia"))
+            x["desde"] = _nz_str(x.get("desde"), 7) if re.match(r"^\d{4}-(0[1-9]|1[0-2])$", _nz_str(x.get("desde"), 7)) else ""
+        else:
+            x["fecha"] = _nz_date(x.get("fecha"))
+
+    for x in base["cuentas"]:
+        x["id"] = _nz_str(x.get("id"), 60) or uid()
+        x["nombre"] = _nz_str(x.get("nombre"), 60)
+        x["saldo"] = _nz_num(x.get("saldo"), 0.0)
+        x["fecha"] = _nz_date(x.get("fecha"))
 
     for l in base["prestamos"]:
         l["nombre"] = _nz_str(l.get("nombre"), 80)
@@ -451,7 +498,7 @@ def debt_chart(S, money, t, esc, mes_c, loc_k):
     v = 0
     while v <= y_top:
         s += (f'<line x1="{pl}" x2="{W - 10}" y1="{y(v):.2f}" y2="{y(v):.2f}" stroke="var(--line)"/>'
-              f'<text x="{pl - 6}" y="{y(v) + 4:.2f}" text-anchor="end">{loc_k(v / 1000)} k€</text>')
+              f'<text x="{pl - 6}" y="{y(v) + 4:.2f}" text-anchor="end">{loc_k(v / 1000)} k{simbolo()}</text>')
         v += step
     now = today()
     for i, m in enumerate(months):
@@ -542,6 +589,38 @@ def mes_real(S, off=0):
     d = r2(sum(float(m.get("importe") or 0) for m in S.get("movimientos", [])
               if not m.get("pendiente") and (m.get("fecha") or "")[:7] == mk))
     return {"mk": mk, "f": f, "d": d, "total": r2(f + d)}
+
+
+def ingresos_de(S, mk):
+    """Ingresos que cuentan en el mes mk: los fijos desde su mes de inicio y los sueltos de ese mes."""
+    return [x for x in S.get("ingresos") or [] if (
+        (not x.get("desde") or x["desde"] <= mk) if x.get("fijo") else (x.get("fecha") or "")[:7] == mk)]
+
+
+def ingreso_total(S, mk):
+    return r2(sum(float(x.get("importe") or 0) for x in ingresos_de(S, mk)))
+
+
+def te_quedan(S):
+    """Lo que queda este mes: ingresos menos gastos fijos, cuotas y día a día. None si no hay ingresos apuntados."""
+    mr = mes_real(S, 0)
+    ing = ingreso_total(S, mr["mk"])
+    if not ing:
+        return None
+    n = today()
+    fin = calendar.monthrange(n.year, n.month)[1]
+    q = r2(ing - mr["total"])
+    return {"ingresos": ing, "gastado": mr["total"], "queda": q, "pct": round(mr["total"] / ing * 100),
+            "por_dia": math.floor(q / (fin - n.day + 1)) if q > 0 else 0, "fin": fin}
+
+
+def deuda(S):
+    """Lo que falta por devolver de los préstamos, sin los intereses futuros cuando se conocen."""
+    t = 0
+    for l in S.get("prestamos", []):
+        s = loan_stats(l)
+        t += s["capital"] if s["capital"] > 0 else s["pendiente"]
+    return r2(t)
 
 
 def anio_real(S, y):

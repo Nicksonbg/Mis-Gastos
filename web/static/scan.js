@@ -30,7 +30,7 @@
   };
   const t = (k, p) => { let s = TX[k][I]; for (const a in (p || {})) s = s.replace('{' + a + '}', p[a]); return s };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const eur = v => new Intl.NumberFormat({ es: 'es-ES', en: 'en-GB', bg: 'bg-BG' }[L] || 'es-ES', { style: 'currency', currency: 'EUR' }).format(v);
+  const eur = v => new Intl.NumberFormat({ es: 'es-ES', en: 'en-GB', bg: 'bg-BG' }[L] || 'es-ES', { style: 'currency', currency: window.PB_CUR || 'EUR', currencyDisplay: 'narrowSymbol' }).format(v);
 
   const css = document.createElement('style');
   css.textContent = `.pbs-ov{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:grid;place-items:center;backdrop-filter:blur(4px)}
@@ -188,7 +188,7 @@
     }
     if (lin.length) h += `<hr><div class="r s"><span>${esc(nItems === 1 ? t('tk_item1') : t('tk_items', { n: nItems }))}</span><span></span></div>`;
     if (disc < 0) h += `<div class="r s neg"><span>${esc(t('tk_disc'))}</span><span>${n2(disc)}</span></div>`;
-    h += `<div class="r tot"><span>${esc(t('tk_total'))}</span><span>${n2(d.importe)} €</span></div>`;
+    h += `<div class="r tot"><span>${esc(t('tk_total'))}</span><span>${eur(d.importe)}</span></div>`;
     if (tk.forma_pago) h += `<div class="r s"><span>${esc(t('tk_pay'))}</span><span>${esc(tk.forma_pago)}</span></div>`;
     if (d.categoria) h += `<div class="r s"><span>${esc(t('tk_cat'))}</span><span>${esc(d.categoria)}</span></div>`;
     h += `<hr>${barcode((tk.comercio || '') + d.fecha + d.importe)}<div class="c s">${esc(t('tk_thanks'))}</div></div></div>`;

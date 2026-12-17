@@ -54,9 +54,9 @@ def tx(k, lang, **p):
 def money(v, lang):
     s = f"{calc.r2(v):,.2f}"
     if lang == "en":
-        return "€" + s
+        return calc.con_moneda(s, True)
     s = s.replace(",", "X").replace(".", ",").replace("X", " " if lang == "bg" else ".")
-    return s + " €"
+    return calc.con_moneda(s, False)
 
 
 def local_today():

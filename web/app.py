@@ -26,7 +26,7 @@ from store import DEV, store
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 12 * 1024 * 1024  # fotos y copias de seguridad
 
-APP_VERSION = "web-89"
+APP_VERSION = "web-90"
 FB_CFG = {
     "apiKey": "AIzaSyDCJX-0ByjCWV-mtH-WNop5-6wVF76JBAs",
     "authDomain": "personal-balance-dccca.firebaseapp.com",
@@ -36,6 +36,10 @@ FB_CFG = {
     "appId": "1:778378922815:web:16071b8fb93c5a2957e18a",
 }
 CORS_ORIGINS = {"https://nicksonbg.github.io"} | set(filter(None, os.environ.get("PB_CORS", "").split(",")))
+MONEDAS_L = [("EUR", "Euro", "Euro", "Евро"), ("USD", "Dólar", "US dollar", "Долар"), ("GBP", "Libra", "Pound", "Паунд"),
+             ("CHF", "Franco suizo", "Swiss franc", "Швейцарски франк"), ("PLN", "Esloti", "Złoty", "Злота"),
+             ("MXN", "Peso mexicano", "Mexican peso", "Мексиканско песо"), ("COP", "Peso colombiano", "Colombian peso", "Колумбийско песо"),
+             ("ARS", "Peso argentino", "Argentine peso", "Аржентинско песо"), ("BRL", "Real brasileño", "Brazilian real", "Бразилски реал")]
 ICONS = ["😀", "😎", "🦊", "🐼", "🦁", "🐯", "🐸", "🦄", "🚀", "⭐", "💎", "🌿"]
 
 # ---------- Idiomas ----------
@@ -98,8 +102,9 @@ TR.update({
     "sum_pasados": ["Te pasaste en: {c}", "Over budget in: {c}", "Надвишени: {c}"],
     "w_upd": ["Actualizar", "Refresh", "Обнови"],
 })
-with open(os.path.join(os.path.dirname(__file__), "tr_budget.json"), encoding="utf-8") as f:
-    TR.update(json.load(f))
+for _f in ("tr_budget.json", "tr_nuevo.json"):
+    with open(os.path.join(os.path.dirname(__file__), _f), encoding="utf-8") as f:
+        TR.update(json.load(f))
 LANGS = {"es": {"i": 0, "dec": ",", "grp": ".", "sep": "/", "cur": "suf"},
          "en": {"i": 1, "dec": ".", "grp": ",", "sep": "/", "cur": "pre"},
          "bg": {"i": 2, "dec": ",", "grp": " ", "sep": ".", "cur": "suf"}}
@@ -115,6 +120,8 @@ def t(k, **p):
     s = r[LANGS[cur_lang()]["i"]] if r else k
     for a, b in p.items():
         s = s.replace("{" + a + "}", str(b))
+    if "(€)" in s and calc.moneda() != "EUR":
+        s = s.replace("(€)", "(" + calc.simbolo() + ")")
     return s
 
 
@@ -129,16 +136,22 @@ def num(v, dec=2):
     return ("-" if neg else "") + s
 
 
+def oculto():
+    """El ojo de la cabecera: los importes salen tapados en toda la web (cookie de este navegador)."""
+    return request.cookies.get("pb_oculto") == "1"
+
+
 def money(v):
-    s = num(r2(v))
-    if LANGS[cur_lang()]["cur"] == "pre":
-        return ("-€" + s[1:]) if s.startswith("-") else "€" + s
-    return s + " €"
+    if oculto():
+        return "•••• " + calc.simbolo()
+    return calc.con_moneda(num(r2(v)), LANGS[cur_lang()]["cur"] == "pre")
 
 
 def hero(v):
     """Separa una cantidad en parte entera y decimales para la cifra grande."""
-    s = num(r2(v))
+    if oculto():
+        return "••••", ""
+    s = num(r2(v)).replace("-", "−")
     d = LANGS[cur_lang()]["dec"]
     i, _, f = s.partition(d)
     return i, d + f
@@ -250,7 +263,7 @@ def rate_limited():
 
 @app.before_request
 def throttle():
-    if request.method == "OPTIONS" or request.path == "/healthz":
+    if request.method == "OPTIONS" or request.path == "/healthz" or request.path.startswith("/static/"):
         return
     if rate_limited():
         if request.path.startswith("/api/"):
@@ -283,6 +296,9 @@ def set_csrf(resp):
         resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
         resp.headers["Access-Control-Max-Age"] = "3600"
         resp.headers["Vary"] = "Origin"
+    # Los archivos con ?v= cambian de nombre en cada versión: el navegador puede guardarlos
+    if request.path.startswith("/static/") and request.args.get("v") and resp.status_code == 200 and not DEV:
+        resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
     resp.headers.setdefault("X-Content-Type-Options", "nosniff")
     resp.headers.setdefault("X-Frame-Options", "DENY")
     resp.headers.setdefault("Content-Security-Policy", "frame-ancestors 'none'; base-uri 'self'; object-src 'none'")
@@ -310,6 +326,34 @@ def inv_on(S):
     return bool((S or {}).get("inversiones") or (S or {}).get("watch"))
 
 
+def int_on(S):
+    a = (S or {}).get("ajustes")
+    return not (isinstance(a, dict) and a.get("interes") is False)
+
+
+def _ico(d, n=18):
+    return (f'<svg viewBox="0 0 24 24" width="{n}" height="{n}" fill="none" stroke="currentColor" stroke-width="1.8" '
+            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{d}</svg>')
+
+
+ICO = {"editar": _ico('<path d="M4 20l1-4L16 5l3 3L8 19z"/>'),
+       "borrar": _ico('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'),
+       "ant": _ico('<path d="M15 5l-7 7 7 7"/>'), "sig": _ico('<path d="M9 5l7 7-7 7"/>'),
+       "aviso": _ico('<path d="M12 4l9 16H3zM12 10v4M12 17v.5"/>', 20),
+       "campana": _ico('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>', 20),
+       "diana": _ico('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>', 20)}
+
+
+def datos_js(S, **extra):
+    """Lo que necesita static/nuevo.js (ingresos, cuentas, importar el extracto y bienvenida)."""
+    campos = {"gastos": ("id", "concepto", "importe", "dia", "meses", "desde"),
+              "movimientos": ("id", "fecha", "importe", "concepto", "categoria", "pendiente")}
+    d = {k: [{c: x[c] for c in cs if c in x} for x in S.get(k, [])] for k, cs in campos.items()}
+    d.update(prestamos=[{"id": x.get("id")} for x in S["prestamos"]], ingresos=S["ingresos"], cuentas=S["cuentas"],
+             ajustes=S["ajustes"], inversiones=S.get("inversiones", []))
+    return {"S": d, "deuda": calc.deuda(S), "fh": S.get("finnhub", ""), **extra}
+
+
 def ctx(tab, **kw):
     P = g.get("P") or {"nombre": "", "foto": "", "icono": ""}
     user = g.get("user") or {}
@@ -330,7 +374,8 @@ def ctx(tab, **kw):
     return dict(t=t, money=money, hero=hero, fmt_d=fmt_d, dec1=dec1, num=num, tab=tab, lang=cur_lang(),
                 theme=request.cookies.get("pb_theme", ""), csrf=csrf_token(), fb_cfg=json.dumps(FB_CFG),
                 dev=DEV, avatar=av, user=user, msg=request.args.get("ok"), err=request.args.get("err"),
-                version=APP_VERSION, **kw)
+                version=APP_VERSION, oculto=oculto(), simbolo=calc.simbolo(), moneda=calc.moneda(),
+                show_int=int_on(g.get("S")), ico=ICO, **kw)
 
 
 def track_usage():
@@ -437,10 +482,10 @@ def resumen():
     for l in S["prestamos"]:
         s = calc.loan_stats(l)
         if s["overdue"]:
-            alerts.append(("bad", "⚠️", t("al_overdue", name=esc(l.get("nombre")), n=len(s["overdue"]), date=fmt_d(s["overdue"][0]["fecha"]))))
+            alerts.append(("bad", ICO["aviso"], t("al_overdue", name=esc(l.get("nombre")), n=len(s["overdue"]), date=fmt_d(s["overdue"][0]["fecha"]))))
     soon = calc.upcoming(S, 7)
     if soon:
-        alerts.append(("warn", "🔔", t("al_soon") + " " + " · ".join(
+        alerts.append(("warn", ICO["campana"], t("al_soon") + " " + " · ".join(
             t("al_soon_item", name=esc(u["nombre"]), amt=money(u["importe"]), date=fmt_d(u["fecha"])) for u in soon)))
     td0 = calc.today()
     show_sum = request.args.get("resumen") == "1" or td0.day <= 5 or (td0 + __import__("datetime").timedelta(days=3)).month != td0.month
@@ -448,9 +493,9 @@ def resumen():
     pres = calc.presupuestos_estado(S, 0)
     for p in pres:
         if p["nivel"] != "ok":
-            alerts.append((p["nivel"], "🎯", t("al_pres_bad" if p["nivel"] == "bad" else "al_pres_warn", c=esc(p["categoria"]),
+            alerts.append((p["nivel"], ICO["diana"], t("al_pres_bad" if p["nivel"] == "bad" else "al_pres_warn", c=esc(p["categoria"]),
                                                 p=f"{p['pct']:.0f} %", g=money(p["gastado"]), l=money(p["limite"]))))
-    if not S["gastos"] and not S["prestamos"]:
+    if not S["gastos"] and not S["prestamos"] and not S["movimientos"] and not S["ingresos"]:
         alerts.insert(0, ("info", "", t("welcome")))
     # Pendientes de este mes
     td = calc.iso(calc.today())
@@ -493,7 +538,7 @@ def resumen():
                                fin=fin, fin_sub=fin_sub, alerts=alerts, up=up, up_total=sum(u["importe"] for u in up),
                                off=off, mes_lbl=t("meses").split("|")[m0.month - 1] + " " + str(m0.year),
                                items=items, pres=pres, msum=msum, mes_tot=tot, mes_pag=pag, mes_tot0=mes_tot0, mes_pag0=mes_pag0, donut=donut, legend=legend, debt=debt,
-                               mr=mr, anio_g=anio_g, hist=hist, hist_y=hist_y, hist_tot=hist_tot, hist_max=hist_max, mes_dia=mes_dia))
+                               mr=mr, tq=calc.te_quedan(S), pbn=datos_js(S, nombre=g.P.get("nombre") or g.user.get("name") or ""), anio_g=anio_g, hist=hist, hist_y=hist_y, hist_tot=hist_tot, hist_max=hist_max, mes_dia=mes_dia))
 
 
 @app.post("/mes/toggle")
@@ -506,21 +551,71 @@ def mes_toggle():
     return redirect(url_for("resumen", m=request.form.get("m", 0, type=int)) + "#mes")
 
 
+def cats_todas(S):
+    return sorted({*t("cats_dia").split("|"), *t("cats").split("|"),
+                   *[x.get("categoria") for x in S["gastos"] + S["movimientos"] if x.get("categoria")]})
+
+
+CAMBIOS = ("gastos", "movimientos", "ingresos", "cuentas")
+
+
+@app.post("/api/cambios")
+def api_cambios():
+    """Altas, cambios y bajas que hace el navegador (ingresos, cuentas, extracto del banco y bienvenida).
+    Llegan como diferencias y se aplican sobre lo último guardado, para no pisar lo apuntado en otro dispositivo."""
+    if not request.is_json:
+        return {"error": "json"}, 400
+    user = _api_user()
+    if not user:
+        return {"error": "auth"}, 401
+    b = request.get_json(silent=True)
+    if not isinstance(b, dict):
+        return {"error": "json"}, 400
+    S = store.load(user["uid"])
+    for k in CAMBIOS:
+        c = b.get(k)
+        if not isinstance(c, dict):
+            continue
+        fuera = {str(x) for x in c.get("del") or []} if isinstance(c.get("del"), list) else set()
+        S[k] = [x for x in S[k] if x.get("id") not in fuera]
+        por_id = {x.get("id"): x for x in S[k]}
+        for x in (c.get("put") if isinstance(c.get("put"), list) else [])[:5000]:
+            if not isinstance(x, dict) or not isinstance(x.get("id"), str) or not 0 < len(x["id"]) <= 60:
+                continue
+            if x["id"] in por_id:
+                if k in ("ingresos", "cuentas"):
+                    por_id[x["id"]].clear()
+                por_id[x["id"]].update(x)
+            else:
+                if k == "gastos":
+                    x.setdefault("prestamoId", "")
+                S[k].append(x)
+                por_id[x["id"]] = x
+    a = b.get("ajustes")
+    if isinstance(a, dict):
+        for k, v in a.items():
+            if (k in ("interes", "inversiones", "bienvenida") and isinstance(v, bool)) or (k == "moneda" and v in calc.MONEDAS):
+                S["ajustes"][k] = v
+    store.save(user["uid"], S)
+    return {"ok": True}
+
+
 @app.get("/gastos")
 @login_required
 def gastos():
     S = load()
-    tabn = request.args.get("t") if request.args.get("t") in ("fijos", "dia", "pres") else "fijos"
+    tabn = request.args.get("t") if request.args.get("t") in ("fijos", "dia", "ing", "pres") else "dia"
+    if tabn == "ing":
+        return render_template("ingresos.html", **ctx("gastos", tabn=tabn, pbn=datos_js(S), cats=cats_todas(S)))
     if tabn != "fijos":
         off = request.args.get("m", 0, type=int)
         m0 = calc.month_start(off)
         movs = calc.movimientos_mes(S, off)
-        cats = sorted({*t("cats_dia").split("|"), *t("cats").split("|"),
-                       *[x.get("categoria") for x in S["gastos"] + S["movimientos"] if x.get("categoria")]})
+        cats = cats_todas(S)
         return render_template("gastos_extra.html", **ctx(
             "gastos", tabn=tabn, off=off, mes_lbl=t("meses").split("|")[m0.month - 1] + " " + str(m0.year),
             movs=movs, mov_total=calc.r2(sum(float(m.get("importe") or 0) for m in movs)),
-            pres=calc.presupuestos_estado(S, 0), cats=cats, today=calc.iso(calc.today())))
+            pres=calc.presupuestos_estado(S, 0), cats=cats, today=calc.iso(calc.today()), pbn=datos_js(S)))
     tm = calc.total_mes(S)
     rows = []
     for gst in S["gastos"]:
@@ -550,7 +645,7 @@ def gasto_save():
         gst.update(v)
     else:
         S["gastos"].append({"id": calc.uid(), **v})
-    return save_and_back("gastos")
+    return save_and_back("gastos", t="fijos")
 
 
 @app.post("/gastos/delete")
@@ -558,7 +653,7 @@ def gasto_save():
 def gasto_delete():
     S = load()
     S["gastos"] = [x for x in S["gastos"] if x["id"] != request.form["id"]]
-    return save_and_back("gastos")
+    return save_and_back("gastos", t="fijos")
 
 
 @app.post("/mov/save")
@@ -809,7 +904,8 @@ def perfil():
     adm = is_admin(g.user)
     nuevas = sum(1 for o in store.list_opiniones() if not o.get("leida")) if adm else 0
     return render_template("perfil.html", **ctx("perfil", P=g.P, icons=ICONS, photo=valid_photo(g.P.get("foto")),
-                                                admin=adm, op_nuevas=nuevas))
+                                                admin=adm, op_nuevas=nuevas,
+                                                monedas=[(m[0], m[1 + LANGS[cur_lang()]["i"]], calc.MONEDAS[m[0]]) for m in MONEDAS_L]))
 
 
 @app.post("/perfil")
@@ -876,6 +972,10 @@ def ajustes():
         if not isinstance(S.get("ajustes"), dict):
             S["ajustes"] = {}
         S["ajustes"]["inversiones"] = bool(request.form.get("adv_inv"))
+        if request.form.get("int_present"):
+            S["ajustes"]["interes"] = bool(request.form.get("adv_int"))
+        if request.form.get("moneda") in calc.MONEDAS:
+            S["ajustes"]["moneda"] = request.form["moneda"]
         store.save(g.uid, S)
     return resp
 
@@ -2176,6 +2276,11 @@ def privacidad():
     back = request.referrer or url_for("login")
     return render_template("privacidad.html", **ctx(None, show_inv=False,
                            fecha=_date.today().strftime("%d/%m/%Y"), back=back))
+
+
+@app.get("/version")
+def version():
+    return {"v": APP_VERSION}, 200, {"Cache-Control": "no-store"}
 
 
 @app.get("/healthz")
