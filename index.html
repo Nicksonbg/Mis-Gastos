@@ -1782,7 +1782,7 @@ invPane(['cartera','watch','conectar'].includes(store.get('mis-gastos-invtab'))?
 (function(){const nav=$('#nav'),hdr=nav.parentNode,av=$('#avatar'),mq=matchMedia('(max-width:600px)');
   const place=()=>{if(mq.matches){if(nav.parentNode!==document.body)document.body.appendChild(nav)}else if(nav.parentNode!==hdr)hdr.appendChild(nav)};
   place();mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place)})();
-const APP_V='112';$('#ver').textContent='v'+APP_V;
+const APP_V='113';$('#ver').textContent='v'+APP_V;
 $('#a-pass-eye').onclick=e=>{const i=$('#a-pass'),b=e.currentTarget,on=i.type==='password';i.type=on?'text':'password';b.classList.toggle('on',on);b.dataset.it=on?'hide_pass':'show_pass';b.title=b.ariaLabel=t(b.dataset.it);i.focus()};
 /* ---------- Avisos de pagos (notificaciones push) ---------- */
 const PUSH_API='https://personal-balance-web-778378922815.europe-west1.run.app/api/push/';
@@ -2224,7 +2224,7 @@ async function onLogin(u){
     if(tz&&P.tz!==tz){P.tz=tz;ch=true}
     if(lg&&P.lang!==lg){P.lang=lg;ch=true}
     if(!P.dias.includes(d)){P.dias.push(d);P.dias=P.dias.slice(-120);ch=true}
-    if(ch)saveProfile();
+    touchSeen(true);
   }catch(e){}},3500);
 }
 async function offerBio(uid){
@@ -2279,6 +2279,18 @@ function pushRemote(){if(!fb||!curUid||curUid==='demo')return;clearTimeout(pushT
 async function doPush(){if(!fb||!curUid)return;if(pushing){pushAgain=true;return}pushing=true;
   try{await fb.Fs.setDoc(refs(curUid).e,{json:JSON.stringify(S),actualizado:store.get(tsKey(curUid))||new Date().toISOString()});setSync('sync_ok')}catch(e){setSync('sync_fail')}
   pushing=false;if(pushAgain){pushAgain=false;doPush()}}
+// Marca "último uso" al abrir y al volver a primer plano (iOS reabre la PWA sin
+// recargar, así que el bloque de inicio no se repite y la fecha se quedaba clavada).
+let _seenAt=0;
+function touchSeen(force){try{
+  if(!fb||!curUid||curUid==='demo')return;
+  const now=Date.now();if(!force&&now-_seenAt<300000)return;_seenAt=now;
+  const d=todayISO();P.dias=Array.isArray(P.dias)?P.dias:[];
+  if(!P.dias.includes(d)){P.dias.push(d);P.dias=P.dias.slice(-120);}
+  saveProfile();
+}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')touchSeen(false);});
+window.addEventListener('focus',()=>touchSeen(false));
 
 /* Enlace "un toque" para actualizar la Luz desde el aviso de la factura: ?setluz=34.19&dia=6 */
 function pbLuzLink(){try{
