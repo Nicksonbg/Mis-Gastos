@@ -27,7 +27,7 @@ def now_iso() -> str:
 # Campos del perfil y su valor por defecto. ÚNICA fuente de verdad: tanto lo que
 # se guarda (clean_profile) como lo que se lee (load_profile en ambos almacenes)
 # se limitan a estas claves, para que no puedan volver a desincronizarse.
-PROFILE_FIELDS = {"nombre": "", "foto": "", "icono": "", "plat": "", "dias": [], "tz": "", "lang": ""}
+PROFILE_FIELDS = {"nombre": "", "foto": "", "icono": "", "plat": "", "canales": [], "dias": [], "tz": "", "lang": ""}
 
 
 def profile_defaults() -> dict:
@@ -56,6 +56,12 @@ def clean_profile(P: dict) -> dict:
     out = {"nombre": str(P.get("nombre", ""))[:80], "foto": foto, "icono": str(P.get("icono", ""))[:8]}
     if P.get("plat") in ("app-ios", "app-android", "app-otro", "nav-movil", "nav-pc"):
         out["plat"] = P["plat"]
+    # Canales usados (app / web), acumulados: para saber si alguien usa las dos formas.
+    can = P.get("canales")
+    if isinstance(can, list):
+        cs = sorted({c for c in can if c in ("app", "web")})
+        if cs:
+            out["canales"] = cs
     # Métricas de uso (no económicas): días de actividad, zona horaria e idioma.
     dias = P.get("dias")
     if isinstance(dias, list):
@@ -209,6 +215,7 @@ class FirestoreStore:
                 rec["actualizado"] = doc.get("actualizado")
             elif d.id == "perfil":
                 rec["plat"] = doc.get("plat") or ""
+                rec["canales"] = doc.get("canales") if isinstance(doc.get("canales"), list) else []
                 rec["lang"] = doc.get("lang") or ""
                 dias = doc.get("dias")
                 rec["ult_dia"] = max(dias) if isinstance(dias, list) and dias else None
@@ -393,6 +400,7 @@ class LocalStore:
             est, prof = v.get("estado") or {}, v.get("perfil") or {}
             dias = prof.get("dias")
             return {"actualizado": est.get("_actualizado"), "plat": prof.get("plat", ""),
+                    "canales": prof.get("canales") if isinstance(prof.get("canales"), list) else [],
                     "lang": prof.get("lang", ""), "perfil_act": prof.get("actualizado"),
                     "ult_dia": max(dias) if isinstance(dias, list) and dias else None}
         return {uid: _rec(v) for uid, v in self._all().items()}

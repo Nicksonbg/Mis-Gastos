@@ -26,7 +26,7 @@ from store import DEV, store
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 12 * 1024 * 1024  # fotos y copias de seguridad
 
-APP_VERSION = "web-90"
+APP_VERSION = "web-91"
 FB_CFG = {
     "apiKey": "AIzaSyDCJX-0ByjCWV-mtH-WNop5-6wVF76JBAs",
     "authDomain": "personal-balance-dccca.firebaseapp.com",
@@ -394,6 +394,11 @@ def track_usage():
         changed = False
         if (P.get("plat") or "") != pl:
             P["plat"] = pl; changed = True
+        # Canal usado (web/app), acumulado: para detectar quien usa las dos formas.
+        fam = "app" if pl.startswith("app") else "web"
+        can = P.get("canales") if isinstance(P.get("canales"), list) else []
+        if fam not in can:
+            can.append(fam); P["canales"] = can; changed = True
         if hoy not in dias:
             dias.append(hoy); P["dias"] = dias; changed = True
         if lang_h and P.get("lang") != lang_h:
@@ -1761,6 +1766,7 @@ def panel():
                 "verif": bool(u.email_verified),
                 "created": created, "last": last,
                 "prov": prov, "plat": uu.get("plat") or "", "lang": uu.get("lang") or "",
+                "canales": uu.get("canales") if isinstance(uu.get("canales"), list) else [],
             })
     except Exception as e:
         print("panel list_users:", repr(e), flush=True)
@@ -1801,10 +1807,21 @@ def panel():
 
     _plat_lbl = {"app-ios": "📱 iOS", "app-android": "📱 Android", "app-otro": "📱 app",
                  "nav-movil": "🌐 móvil", "nav-pc": "💻 web"}
+    _prov_lbl = {"google": "Google", "apple": "Apple", "correo": t("pa_correo"), "otro": t("pa_otro")}
+
+    def _dev_lbl(plat, canales):
+        fams = {c for c in (canales or []) if c in ("app", "web")}
+        if not fams and plat:
+            fams = {"app" if str(plat).startswith("app") else "web"}
+        if "app" in fams and "web" in fams:
+            return "🌐 Web · 📱 App"
+        return _plat_lbl.get(plat or "", "")
+
     rows = [{"uid": u["uid"], "nombre": u["nombre"], "email": u["email"], "verif": u["verif"],
              "alta": u["created"].strftime("%d/%m/%Y") if u["created"] else "—",
              "ult": fmt_dt(u["last"]), "msg": u["msg"],
-             "plat": _plat_lbl.get(u.get("plat") or "", ""), "lang": (u.get("lang") or "").split(",")[0]}
+             "prov": _prov_lbl.get(u.get("prov") or "", "—"),
+             "plat": _dev_lbl(u.get("plat"), u.get("canales")), "lang": (u.get("lang") or "").split(",")[0]}
             for u in users]
 
     # Altas por mes (últimos 12 meses)
