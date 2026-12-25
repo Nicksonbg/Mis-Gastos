@@ -909,6 +909,11 @@ html #pb-rep-btn{box-sizing:border-box;height:44px;display:inline-flex;align-ite
 #env-menu{margin-top:10px;border:1px solid var(--line);border-radius:18px;background:var(--bg);padding:14px 8px 12px;animation:envm .22s cubic-bezier(.2,.8,.2,1)}@keyframes envm{from{opacity:0;transform:translateY(-8px)}}@media(prefers-reduced-motion:reduce){#env-menu{animation:none}}.env-m{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.env-m button{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;padding:4px 0;color:var(--text);font:inherit;font-size:12.5px;cursor:pointer}.env-m button:active{opacity:.6}.env-m i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;overflow:hidden}.env-m svg{width:25px;height:25px}#env-nota{margin:12px 8px 0;text-align:center}
 #dlg-env .act{display:flex;gap:8px;margin-top:14px}#dlg-env .act .btn{flex:1}#dlg-env [hidden]{display:none!important}
 </style>
+<dialog id="dlg-parte"><form method="dialog" style="text-align:center"><h3 id="pt-t" style="margin-bottom:6px"></h3><div class="muted" id="pt-s" style="overflow-wrap:anywhere"></div><div id="pt-v"></div><div class="muted small" id="pt-d" style="overflow-wrap:anywhere"></div>
+  <p class="small" id="pt-av" style="color:var(--warn);margin:10px 0 0"></p>
+  <div id="pt-fuera"><p class="muted" data-i="pt_app" style="margin:16px 0 0"></p><div class="qrb"><canvas id="pt-qr"></canvas></div><div class="muted small" data-i="pt_otro"></div><div class="col"><button type="button" class="btn" id="pt-dl" data-i="pt_dl"></button><button type="button" class="btn ghost" id="pt-ent" data-i="pt_ent"></button></div></div>
+  <div id="pt-dentro"><div class="col"><button type="button" class="btn" id="pt-si" data-i="pt_si"></button><button type="button" class="btn ghost" id="pt-no"></button></div></div></form></dialog>
+<style>#pt-v{font-size:44px;font-weight:800;letter-spacing:-1.5px;line-height:1.15;margin:4px 0}#dlg-parte .qrb{background:#fff;border-radius:16px;padding:14px;width:196px;margin:14px auto 10px}#dlg-parte canvas{display:block;width:100%}#dlg-parte .col{display:grid;gap:10px;margin-top:18px}#dlg-parte .col .btn{width:100%;padding:15px}#dlg-parte [hidden]{display:none!important}#pt-av:empty{display:none}</style>
 <dialog id="dlg-env"><form method="dialog"><h3 data-i="env_t" style="margin-bottom:4px"></h3><div class="muted small" id="env-sub"></div>
   <div class="sec" data-i="env_1"></div><div class="ppl" id="env-ppl"></div>
   <div class="sec" data-i="env_2"></div><div class="divseg" id="env-modo" style="margin-top:0"><button type="button" data-m="2" data-i="env_foto"></button><button type="button" data-m="0" data-i="env_corto"></button><button type="button" data-m="1" data-i="env_prod"></button></div>
@@ -1433,10 +1438,43 @@ dM.addEventListener('close',()=>{if(dM.returnValue!=='ok')return;const v={fecha:
   S.movimientos=S.movimientos||[];if(editM){if(editM.pendiente){editM.pendiente=false;delete editM.ilegible;if(editM.foto_id){idbDel(editM.foto_id);delete editM.foto_id}}Object.assign(editM,v);if(!(movDiv&&movNp>1)){delete editM.div;delete editM.total;delete editM.div_nom;}if(!v.propia)delete editM.propia;}else S.movimientos.push({id:uid(),...v});save()});
 $('#dia-body').addEventListener('click',e=>{const b=e.target.closest('button');
   if(!b){const tr=e.target.closest('tr[data-mid]');if(!tr)return;const mv0=S.movimientos.find(y=>y.id===tr.dataset.mid);if(mv0&&mv0.pendiente){pbShowFoto(mv0);return}if(window.pbToggleTicket){window.pbToggleTicket(tr,mv0,5);
-    const nx=tr.nextElementSibling;if(nx&&nx.classList&&nx.classList.contains('pbt-row')){const box=nx.querySelector('.pbt-slide-in');if(box&&!box.querySelector('.fd-rep')){if(mv0.div&&mv0.total!=null&&window.pbTicketCanvas)box.insertAdjacentHTML('beforeend',`<div class="pbt-env"><button class="btn sm" type="button" data-env="${mv0.id}">📤 ${t('env_btn')}</button></div>`);box.insertAdjacentHTML('beforeend',reportBarHTML());const sl=nx.querySelector('.pbt-slide');if(sl&&sl.classList.contains('open'))requestAnimationFrame(()=>{sl.style.height=sl.firstElementChild.scrollHeight+'px'})}}}return}
+    const nx=tr.nextElementSibling;if(nx&&nx.classList&&nx.classList.contains('pbt-row')){const box=nx.querySelector('.pbt-slide-in');if(box&&!box.querySelector('.fd-rep')){if(mv0.div&&mv0.total!=null&&!mv0.origen&&window.pbTicketCanvas)box.insertAdjacentHTML('beforeend',`<div class="pbt-env"><button class="btn sm" type="button" data-env="${mv0.id}">📤 ${t('env_btn')}</button></div>`);box.insertAdjacentHTML('beforeend',reportBarHTML());const sl=nx.querySelector('.pbt-slide');if(sl&&sl.classList.contains('open'))requestAnimationFrame(()=>{sl.style.height=sl.firstElementChild.scrollHeight+'px'})}}}return}
   if(b.dataset.env)return openEnv(S.movimientos.find(x=>x.id===b.dataset.env));
   if(b.dataset.em)openMov(S.movimientos.find(x=>x.id===b.dataset.em));
   if(b.dataset.dm){const x=S.movimientos.find(y=>y.id===b.dataset.dm);ask(t('ask_borrar_mov',{n:x.pendiente?t('tk_pend_c'):(x.concepto||x.categoria)}),'',t('borrar'),false,true).then(ok=>{if(ok){if(x.foto_id)idbDel(x.foto_id);S.movimientos=S.movimientos.filter(y=>y!==x);save()}})}});
+/* ---- Enlace con la parte de una persona: #parte=… Solo lleva tienda, fecha, total, nº de personas, su parte, categoría y moneda.
+   Va detrás de # para que no llegue a ningún servidor. No da acceso a nada: quien lo abre solo puede apuntarlo en SU cuenta, y si dice que sí. ---- */
+const PT_URL='https://nicksonbg.github.io/Mis-Gastos/',PT_KEY='pb-parte',dPt=$('#dlg-parte');
+const parteId=(x,i)=>{let h=5381;for(const c of x.id+'|'+i)h=(h*33^c.charCodeAt(0))>>>0;let k=2166136261;for(const c of i+'#'+x.id+x.fecha)k=Math.imul(k^c.charCodeAt(0),16777619)>>>0;return h.toString(36)+k.toString(36)};
+function parteLink(x,i){const s=[1,parteId(x,i),(x.ticket?.comercio||x.concepto||x.categoria||'').slice(0,40),x.fecha,r2(x.total),x.div,envP[i].v,(x.categoria||'').slice(0,30),mon()];
+  return PT_URL+'#parte='+btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(s)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+// Lo que llega en un enlace puede haberlo escrito cualquiera: se valida todo y lo que no encaja se descarta
+function parteLeer(b){try{if(typeof b!=='string'||!/^[\w-]{20,600}$/.test(b))return null;
+  const a=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(b.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+  if(!Array.isArray(a)||a.length!==9||a[0]!==1)return null;const[,id,s,f,tot,n,v,cat,m]=a,num=z=>typeof z==='number'&&isFinite(z)&&z>=0&&z<1e6&&Math.abs(z*100-Math.round(z*100))<1e-4;
+  const tx=(z,k)=>typeof z==='string'&&z.length<=k&&!/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/.test(z);
+  if(typeof id!=='string'||!/^[a-z0-9]{4,20}$/.test(id)||!tx(s,40)||!tx(cat,30)||!num(tot)||!num(v)||v<=0||v>tot||!Number.isInteger(n)||n<2||n>30||typeof m!=='string'||!/^[A-Z]{3}$/.test(m))return null;
+  if(typeof f!=='string'||!/^20\d\d-\d\d-\d\d$/.test(f)||isNaN(new Date(f+'T12:00:00Z'))||new Date(f+'T12:00:00Z').toISOString().slice(0,10)!==f)return null;
+  return{id,s,f,tot,n,v,cat,m,b}}catch(e){return null}}
+let parteLib=null;
+async function parteQR(u){try{parteLib=parteLib||new Promise((ok,no)=>{if(window.qrcode)return ok();const e=document.createElement('script');e.src='./vendor/qrcode.js';e.onload=ok;e.onerror=()=>{parteLib=null;no()};document.head.appendChild(e)});await parteLib;const q=window.qrcode(0,'M');q.addData(u);q.make();return q}catch(e){return null}}
+function parteEntra(){const m=/^#parte=(.+)$/.exec(location.hash);if(!m)return;const d=parteLeer(m[1]);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  if(!d){setTimeout(()=>pbToast(t('pt_mal')),900);return}try{localStorage.setItem(PT_KEY,JSON.stringify({b:d.b,t:Date.now()}))}catch(e){}parteEntra.d=d}
+function partePend(){if(parteEntra.d)return parteEntra.d;try{const j=JSON.parse(localStorage.getItem(PT_KEY)||'null');if(j&&Date.now()-j.t<7*864e5)return parteLeer(j.b);localStorage.removeItem(PT_KEY)}catch(e){}return null}
+const parteFin=()=>{parteEntra.d=null;try{localStorage.removeItem(PT_KEY)}catch(e){}};
+const parteMon=(v,m)=>{try{return new Intl.NumberFormat(LANGS[lang].loc,{style:'currency',currency:m,currencyDisplay:'narrowSymbol'}).format(v)}catch(e){return v.toFixed(2)+' '+m}};
+async function parteVer(dentro){const d=partePend();if(!d||dPt.open||document.querySelector('dialog[open]')&&dentro){if(d&&dentro&&!dPt.open)setTimeout(()=>{if(curUid)parteVer(true)},1500);return}
+  const ya=dentro&&(S.movimientos||[]).some(x=>x.origen===d.id),otra=dentro&&d.m!==mon();
+  $('#pt-t').textContent=t(dentro?(ya?'pt_ya':'pt_preg'):'pt_tuya');$('#pt-s').textContent=d.s+(d.s?' · ':'')+fmtD(d.f);$('#pt-v').textContent=parteMon(d.v,d.m);
+  $('#pt-d').textContent=t('pt_de',{t:parteMon(d.tot,d.m),n:d.n})+(dentro&&d.cat?' · '+d.cat:'');$('#pt-av').textContent=otra?t('pt_mon',{m:d.m}):'';
+  $('#pt-fuera').hidden=dentro;$('#pt-dentro').hidden=!dentro;$('#pt-si').hidden=ya||otra;$('#pt-no').textContent=t(ya||otra?'tk_close':'pt_no');dPt.returnValue='';dPt.showModal();document.activeElement?.blur?.();
+  if(!dentro){const q=await parteQR(PT_URL+'#parte='+d.b),c=$('#pt-qr');c.parentNode.hidden=!q;if(q){const n=q.getModuleCount(),m=8,x=c.getContext('2d');c.width=c.height=n*m;x.fillStyle='#fff';x.fillRect(0,0,n*m,n*m);x.fillStyle='#111';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))x.fillRect(j*m,i*m,m,m)}}}
+$('#pt-si').onclick=()=>{const d=partePend();dPt.close();if(!d||curUid==null||(S.movimientos||[]).some(x=>x.origen===d.id))return;
+  S.movimientos=S.movimientos||[];S.movimientos.push({id:uid(),fecha:d.f,importe:d.v,categoria:d.cat||t('cats_dia').split('|')[0],concepto:d.s,total:d.tot,div:d.n,propia:true,origen:d.id});parteFin();save();
+  const h=new Date(),[y,m]=d.f.split('-').map(Number);diaOff=(y-h.getFullYear())*12+m-1-h.getMonth();showTab('gastos');document.querySelector('#g-seg [data-gp=dia]').click();renderDia();pbToast(t('pt_ok'))};
+$('#pt-no').onclick=()=>{parteFin();dPt.close()};
+$('#pt-dl').onclick=()=>{dPt.close();landAuth('register')};$('#pt-ent').onclick=()=>{dPt.close();landAuth('login')};
+parteEntra();window.addEventListener('hashchange',()=>{parteEntra();if(parteEntra.d)parteVer(curUid!=null)});
 /* ---- Enviar a cada persona su parte de un gasto dividido. La app solo prepara el mensaje o la foto: lo envía el usuario. ---- */
 const dE=$('#dlg-env'),KEY_BZ='pb-bizum';let envX=null,envP=[],envI=0,envM=2,envBlob=null,envN=0,envT=0;
 const envTel=()=>$('#env-bz').checked?$('#env-tel').value.trim():'';
@@ -1445,9 +1483,10 @@ function envTexto(){const p=envP[envI],n=p.n.trim(),v={s:envSitio(),f:fmtD(envX.
   let x=(n?t('env_hola',{n}):t('env_hola0'))+' 🧾 '+t(envM===2?'env_m_foto':'env_m',v);
   if(envM===1)x+='\n\n'+envX.lineas.map(l=>'· '+l.desc+(+l.cant>1?' ×'+l.cant:'')+': '+dinero(l.importe)).join('\n');
   if(envM<2)x+='\n\n'+t('env_m_tot',v);
-  if(envTel())x+='\n\n'+t('env_m_bz',{n:envTel()});return x}
-function envFoto(){const id=++envN,p=envP[envI];envBlob=null;$('#env-wa').disabled=true;$('#env-wa').textContent=t('env_prep');
-  const cv=window.pbTicketCanvas({...envX,importe:p.v,parteDe:p.n.trim()||t('env_per',{n:envI+1}),propia:false,bizum:envTel()});
+  if(envTel())x+='\n\n'+t('env_m_bz',{n:envTel()});return x+'\n\n'+t('env_m_lk')+'\n'+parteLink(envX,envI)}
+async function envFoto(){const id=++envN,p=envP[envI];envBlob=null;$('#env-wa').disabled=true;$('#env-wa').textContent=t('env_prep');
+  const qr=await parteQR(parteLink(envX,envI));if(id!==envN)return;
+  const cv=window.pbTicketCanvas({...envX,importe:p.v,parteDe:p.n.trim()||t('env_per',{n:envI+1}),propia:false,bizum:envTel(),qr,qrTxt:t('pt_scan')});
   cv.toBlob(b=>{if(id!==envN)return;envBlob=b;$('#env-wa').disabled=!b;$('#env-wa').textContent=t('env_env');const im=$('#env-bub img');if(im&&b){if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(b)}},'image/png')}
 function envUpd(rapido){document.querySelectorAll('#env-ppl .pp').forEach((e,i)=>{e.classList.toggle('on',i===envI);e.querySelector('.ok').hidden=!envP[i].ok});
   document.querySelectorAll('#env-modo button').forEach(b=>b.classList.toggle('on',+b.dataset.m===envM));
@@ -1773,6 +1812,11 @@ function renderSum(){const n=new Date(),last=new Date(n.getFullYear(),n.getMonth
 /* ---------- Inversiones (solo lectura, precios en vivo) ---------- */
 Object.assign(TR,{
 "tk_close":["Cerrar","Close","Затвори"],
+"env_m_lk":["Añádela a tus gastos o descarga la app aquí:","Add it to your expenses or get the app here:","Добави го в разходите си или изтегли приложението тук:"],"pt_scan":["Escanéame para añadirlo o descargar la app","Scan me to add it or get the app","Сканирай ме, за да го добавиш"],
+"pt_tuya":["Tu parte de la cuenta","Your share of the bill","Твоят дял от сметката"],"pt_preg":["¿Añadir a tu día a día?","Add to your day-to-day?","Да добавя ли в ежедневните?"],"pt_ya":["Ya lo tienes apuntado","You already have this one","Вече е записано"],"pt_de":["Tu parte de {t} entre {n}","Your share of {t} between {n}","Твоят дял от {t} на {n}"],
+"pt_app":["Apúntala en Personal Balance y controla tus gastos. Es gratis.","Save it in Personal Balance and keep track of your spending. It's free.","Запиши го в Personal Balance и следи разходите си. Безплатно е."],"pt_otro":["Escanéalo con otro móvil, o toca el botón en este.","Scan it with another phone, or tap the button on this one.","Сканирай с друг телефон или натисни бутона."],
+"pt_dl":["Descargar la app","Get the app","Изтегли приложението"],"pt_ent":["Ya la tengo: entrar","I have it: log in","Имам го: вход"],"pt_si":["Sí, añadir","Yes, add it","Да, добави"],"pt_no":["No, gracias","No, thanks","Не, благодаря"],"pt_ok":["Añadido a tu día a día ✓","Added to your day-to-day ✓","Добавено ✓"],
+"pt_mal":["Este enlace no es válido.","This link isn't valid.","Тази връзка е невалидна."],"pt_mon":["Está en {m} y tu app usa otra moneda: apúntalo a mano con el importe convertido.","It's in {m} and your app uses another currency: add it by hand with the converted amount.","Сумата е в {m}, а приложението ти е в друга валута: добави я ръчно."],
 "div_ig":["A partes iguales","Equal shares","Поравно"],"div_dist":["Mi parte es distinta","My share is different","Моят дял е различен"],"div_yo":["Yo pago (€)","I pay (€)","Аз плащам (€)"],
 "div_queda":["Queda para los demás","Left for the others","Остава за другите"],"div_otros":["Cada uno de los otros {n} paga","Each of the other {n} pays","Всеки от другите {n} плаща"],"div_otra":["La otra persona paga","The other person pays","Другият плаща"],
 "div_menos":["{t} − {r} de los demás","{t} − {r} from the others","{t} − {r} от другите"],"div_err":["Tu parte no puede ser mayor que el total ({v}).","Your share can't be more than the total ({v}).","Твоят дял не може да е повече от общата сума ({v})."],
@@ -1939,7 +1983,7 @@ invPane(['cartera','watch','conectar'].includes(store.get('mis-gastos-invtab'))?
 (function(){const nav=$('#nav'),hdr=nav.parentNode,av=$('#avatar'),mq=matchMedia('(max-width:600px)');
   const place=()=>{if(mq.matches){if(nav.parentNode!==document.body)document.body.appendChild(nav)}else if(nav.parentNode!==hdr)hdr.appendChild(nav)};
   place();mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place)})();
-const APP_V='116';$('#ver').textContent='v'+APP_V;
+const APP_V='117';$('#ver').textContent='v'+APP_V;
 $('#a-pass-eye').onclick=e=>{const i=$('#a-pass'),b=e.currentTarget,on=i.type==='password';i.type=on?'text':'password';b.classList.toggle('on',on);b.dataset.it=on?'hide_pass':'show_pass';b.title=b.ariaLabel=t(b.dataset.it);i.focus()};
 /* ---------- Avisos de pagos (notificaciones push) ---------- */
 const PUSH_API='https://personal-balance-web-778378922815.europe-west1.run.app/api/push/';
@@ -2323,7 +2367,7 @@ async function initAuth(){
   $('#a-remember').checked=store.get(REM_KEY)!=='0';$('#a-email').value=store.get(MAIL_KEY)||'';
   setAuthView('load');
   try{await Promise.race([loadFb(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),10000))])}catch(e){offlineStart();return}
-  fb.Au.onAuthStateChanged(fb.auth,u=>{if(u)landShow(false);u?onLogin(u):onLogout();if(!u&&location.hash==='#demo'){history.replaceState(null,'',location.pathname);demoStart()}});
+  fb.Au.onAuthStateChanged(fb.auth,u=>{if(u)landShow(false);u?onLogin(u):onLogout();if(!u)setTimeout(()=>{if(curUid==null)parteVer(false)},300);if(!u&&location.hash==='#demo'){history.replaceState(null,'',location.pathname);demoStart()}});
 }
 $('#auth-form').addEventListener('submit',async e=>{e.preventDefault();
   const email=$('#a-email').value.trim(),pw=$('#a-pass').value,name=$('#a-name').value.trim(),err=$('#auth-err');err.textContent='';
@@ -2421,6 +2465,7 @@ async function syncStart(u,hasLocal){
     setSync('sync_ok')},()=>setSync('sync_fail'));
   setSync('sync_ok');
   setTimeout(()=>{try{pbLuzLink()}catch(e){}},600);
+  setTimeout(()=>{if(curUid===u.uid)parteVer(true)},900);
 }
 window.__pbTok=async()=>fb&&fb.auth.currentUser?await fb.auth.currentUser.getIdToken():null;
 function pbReportInit(){try{
@@ -3019,7 +3064,7 @@ if('serviceWorker' in navigator){
 </script>
 <script>window.PB_AGENT={api:'https://personal-balance-web-778378922815.europe-west1.run.app/api/agent',getToken:()=>window.__pbTok?window.__pbTok():null}</script>
 <script src="https://personal-balance-web-778378922815.europe-west1.run.app/static/agent.js" defer></script>
-<script src="https://personal-balance-web-778378922815.europe-west1.run.app/static/scan.js?v=79" defer></script>
+<script src="https://personal-balance-web-778378922815.europe-west1.run.app/static/scan.js?v=80" defer></script>
 <div id="inst" class="inst hidden" role="dialog" aria-live="polite">
   <button class="inst-x" id="inst-x" aria-label="Cerrar">×</button>
   <div class="inst-row"><img src="icon-192.png" alt="" class="inst-ic"><div><b id="inst-t"></b><div class="inst-b" id="inst-b"></div></div></div>

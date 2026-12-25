@@ -3,7 +3,16 @@
 Lista de tareas del proyecto. Copia de la que está en el documento "Personal Balance"
 (versión oficial y al día). "Niko" = solo la puede hacer él, en su iPhone o en sus cuentas.
 
-App v76 · web-52.
+App v117 · web-95.
+
+## Antes de lanzar la app (seguridad)
+
+- [ ] **Niko** — Contratar GitHub Pro. Va primero: sin él, al hacer privado el repositorio la app deja de funcionar
+- [ ] **Niko** — Después, poner el repositorio Mis-Gastos en privado
+- [ ] Comprobar que la app sigue abriendo en la misma dirección y que el código ya no se puede leer desde fuera
+- [ ] **Niko** — GitHub: Settings → Collaborators, que no haya nadie más
+- [ ] **Niko** — GitHub: activar la verificación en dos pasos
+- [ ] Confirmar en Firebase que las reglas activas son las del proyecto (cada usuario solo ve lo suyo)
 
 ## Pendiente
 
@@ -18,13 +27,14 @@ App v76 · web-52.
 - [ ] "Pro" decidido y comprobado en el servidor (cuando se construya la versión de pago)
 - [ ] CSP más estricta con script-src (red extra contra XSS; requiere nonces)
 - [ ] Más adelante: conectar el banco (open banking, de pago)
-- [ ] **Niko** — Probar en el iPhone el envío de un gasto dividido por WhatsApp, e-mail y Telegram (v116)
+- [ ] **Niko** — Probar en el iPhone el envío de un gasto dividido por WhatsApp, e-mail y Telegram, y abrir el enlace y el QR en otro móvil (v117)
 - [ ] Prueba piloto con 10–20 personas
 - [ ] **Niko** — Publicar en Google Play y App Store cuando todo esté listo
 - [ ] Admin dentro de la app (PWA): dibujar el panel (uso, usuarios, mensajes) de forma nativa dentro de la app, en vez de abrir la web en otra pestaña. Requiere crear endpoints JSON protegidos (Bearer + admin) y rehacer cada vista en la app. De momento la pestaña "Admin" abre el panel web (que se ve igual porque es el mismo).
 
 ## Hecho (desde la v50)
 
+- [x] (2026-12-25, v117) Quien recibe su parte: **QR en el ticket y enlace en el mensaje**. Sin la app, ve su parte y cómo descargarla; con la app, le pregunta si quiere añadirla a su día a día.
 - [x] (2026-12-25, v116) Dividir un gasto: opción **Mi parte es distinta** (el resto se reparte entre los demás, al céntimo) y **enviar a cada uno su parte** (foto del ticket, mensaje corto o con productos; WhatsApp, e-mail, Telegram u otro; Bizum opcional).
 - [x] (2026-12-25, v115) Ticket dividido: sello rojo grande, «Tu parte proporcional» en una línea y textos largos sin pisar los precios.
 - [x] (2026-11-27) Selector de mes: pulsar el nombre del mes abre un menú para saltar a cualquier mes (app y web), sin pasar mes a mes.
