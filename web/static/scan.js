@@ -52,12 +52,14 @@
   .pbs-note table{width:100%;margin-top:6px;font-size:12px}.pbs-note td{padding:3px 0;border-bottom:1px solid var(--line,#262626)}
   .pbt-s{margin:10px auto;width:min(320px,100%);filter:drop-shadow(0 6px 16px rgba(0,0,0,.35))}
   .pbt{--zz:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/12px 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 51% repeat-x;
-    -webkit-mask:var(--zz);mask:var(--zz);background:#fbfaf5;color:#1d1d1d;font:13px/1.45 "DM Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;padding:26px 18px}
+    -webkit-mask:var(--zz);mask:var(--zz);background:#fbfaf5;color:#1d1d1d;font:13px/1.45 "DM Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;padding:26px 18px;white-space:normal}
   .pbt .c{text-align:center}.pbt .m{font:800 18px/1.2 Inter,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
   .pbt .s{color:#666;font-size:11.5px}.pbt hr{border:0;border-top:1.5px dashed #b9b6ac;margin:10px 0}
   .pbt .r{display:flex;gap:8px;align-items:baseline}.pbt .r span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.pbt .r span:last-child{white-space:nowrap}
   .pbt .q{color:#777;font-size:11.5px;margin:-2px 0 2px 10px}.pbt .neg{color:#1f7a4d}
-  .pbt .tot{font-weight:700;font-size:20px;margin-top:2px}.pbt .bc{display:block;margin:12px auto 4px;height:34px;width:70%}
+  .pbt .tot{font-weight:700;font-size:20px;margin-top:2px}.pbt .part{font:700 calc(min(20px,8vw - 10.6px)*var(--k,1))/1.45 Inter,system-ui,sans-serif;letter-spacing:-.03em;gap:6px;color:#1d1d1d}
+  .pbt .stamp{text-align:center;margin:1.2em 0 1.15em;font-size:min(31px,7.9vw)}.pbt .stamp span{display:inline-block;border:.1em solid #b5605a;color:#b5605a;border-radius:.4em;padding:.24em .4em .04em;font-weight:700;line-height:1.1;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;transform:rotate(-18deg)}
+  .pbt .bc{display:block;margin:12px auto 4px;height:34px;width:70%}
   .pbt-wrap{max-height:56vh;overflow:auto;padding:6px 2px 14px;margin:0 -6px}
   .pbt-row>td{padding:0!important;border-bottom:0!important}.pbt-slide{height:0;overflow:hidden;transition:height .38s cubic-bezier(.2,.8,.2,1)}
   .pbt-slide-in{padding:4px 0 16px;transform:translateY(-24px);opacity:0;transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .3s}
@@ -193,8 +195,8 @@
     if (tk.forma_pago) h += `<div class="r s"><span>${esc(t('tk_pay'))}</span><span>${esc(tk.forma_pago)}</span></div>`;
     if (d.categoria) h += `<div class="r s"><span>${esc(t('tk_cat'))}</span><span>${esc(d.categoria)}</span></div>`;
     if (d.div) {
-      h += `<hr><div style="text-align:center;margin:9px 0 5px"><span style="display:inline-block;border:2px solid var(--accent);color:var(--accent);border-radius:8px;padding:3px 12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;transform:rotate(-5deg)">➗ ${esc(t('tk_split'))} ÷ ${d.div}</span></div>`;
-      h += `<div class="r tot" style="color:var(--accent)"><span>${esc(t('tk_part'))}</span><span>${eur(d.importe)}</span></div>`;
+      h += `<hr><div class="stamp"><span>${esc(t('tk_split'))}<br>÷ ${d.div}</span></div>`;
+      h += `<div class="r tot part" style="--k:${Math.min(1, 28 / (t('tk_part') + eur(d.importe)).length).toFixed(3)}"><span>${esc(t('tk_part'))}</span><span>${eur(d.importe)}</span></div>`;
     }
     h += `<hr>${barcode((tk.comercio || '') + d.fecha + d.importe)}<div class="c s">${esc(t('tk_thanks'))}</div></div></div>`;
     return h;
