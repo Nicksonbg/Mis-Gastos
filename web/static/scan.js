@@ -26,6 +26,7 @@
     tk_total: ['TOTAL', 'TOTAL', 'ОБЩО'], tk_disc: ['Descuentos', 'Discounts', 'Отстъпки'], tk_items: ['{n} artículos', '{n} items', '{n} артикула'], tk_item1: ['1 artículo', '1 item', '1 артикул'],
     tk_pay: ['Pago', 'Payment', 'Плащане'], tk_thanks: ['Ticket electrónico · Personal Balance', 'E-receipt · Personal Balance', 'Електронна бележка · Personal Balance'],
     tk_close: ['Cerrar', 'Close', 'Затвори'], tk_cat: ['Categoría', 'Category', 'Категория'],
+    tk_split: ['Dividido', 'Split', 'Разделено'], tk_part: ['Tu parte proporcional', 'Your proportional share', 'Твоят пропорционален дял'],
     queued: ['Sin conexión: guardé la foto, la leeré cuando vuelva el internet.', 'Offline: I saved the photo, I\'ll read it when the internet is back.', 'Без връзка: запазих снимката, ще я прочета при интернет.'],
   };
   const t = (k, p) => { let s = TX[k][I]; for (const a in (p || {})) s = s.replace('{' + a + '}', p[a]); return s };
@@ -188,14 +189,18 @@
     }
     if (lin.length) h += `<hr><div class="r s"><span>${esc(nItems === 1 ? t('tk_item1') : t('tk_items', { n: nItems }))}</span><span></span></div>`;
     if (disc < 0) h += `<div class="r s neg"><span>${esc(t('tk_disc'))}</span><span>${n2(disc)}</span></div>`;
-    h += `<div class="r tot"><span>${esc(t('tk_total'))}</span><span>${eur(d.importe)}</span></div>`;
+    h += `<div class="r tot"><span>${esc(t('tk_total'))}</span><span>${eur(d.div && d.total != null ? d.total : d.importe)}</span></div>`;
     if (tk.forma_pago) h += `<div class="r s"><span>${esc(t('tk_pay'))}</span><span>${esc(tk.forma_pago)}</span></div>`;
     if (d.categoria) h += `<div class="r s"><span>${esc(t('tk_cat'))}</span><span>${esc(d.categoria)}</span></div>`;
+    if (d.div) {
+      h += `<hr><div style="text-align:center;margin:9px 0 5px"><span style="display:inline-block;border:2px solid var(--accent);color:var(--accent);border-radius:8px;padding:3px 12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;transform:rotate(-5deg)">➗ ${esc(t('tk_split'))} ÷ ${d.div}</span></div>`;
+      h += `<div class="r tot" style="color:var(--accent)"><span>${esc(t('tk_part'))}</span><span>${eur(d.importe)}</span></div>`;
+    }
     h += `<hr>${barcode((tk.comercio || '') + d.fecha + d.importe)}<div class="c s">${esc(t('tk_thanks'))}</div></div></div>`;
     return h;
   };
   // Desplegar el ticket debajo de la fila pulsada (y recogerlo al volver a pulsar)
-  const asTicket = d => (d.lineas && d.lineas.length) ? d : { ...d, lineas: [{ desc: d.concepto || d.categoria || '—', cant: 1, importe: +d.importe || 0 }], ticket: d.ticket || { comercio: d.concepto || d.categoria || '' } };
+  const asTicket = d => (d.lineas && d.lineas.length) ? d : { ...d, lineas: [{ desc: d.concepto || d.categoria || '—', cant: 1, importe: +((d.div && d.total != null) ? d.total : d.importe) || 0 }], ticket: d.ticket || { comercio: d.concepto || d.categoria || '' } };
   function collapse(tr) {
     const row = tr.nextElementSibling; if (!row || !row.classList.contains('pbt-row')) return;
     const sl = row.querySelector('.pbt-slide'); sl.style.height = sl.scrollHeight + 'px'; sl.offsetHeight;
