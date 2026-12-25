@@ -202,7 +202,7 @@
       h += `<hr><div class="stamp"><span>${esc(t('tk_split'))}<br>÷ ${d.div}</span></div>`;
       const lb = partLabel(d);
       h += `<div class="r tot part" style="--k:${Math.min(1, 28 / (lb + eur(d.importe)).length).toFixed(3)}"><span>${esc(lb)}</span><span>${eur(d.importe)}</span></div>`;
-      if (d.propia && d.total != null) { const o = window.pbReparto(d), a = Math.min(...o), z = Math.max(...o), v = a === z ? eur(a) : eur(a) + ' – ' + eur(z);
+      if (d.propia && d.total != null && !d.origen) { const o = window.pbReparto(d), a = Math.min(...o), z = Math.max(...o), v = a === z ? eur(a) : eur(a) + ' – ' + eur(z);
         h += `<div class="r s"><span>${esc(t('tk_rest', { n: o.length }))}</span><span>${esc(o.length > 1 ? t('tk_each', { v }) : v)}</span></div>` }
     }
     h += `<hr>${barcode((tk.comercio || '') + d.fecha + d.importe)}<div class="c s">${esc(t('tk_thanks'))}</div></div></div>`;
@@ -235,6 +235,8 @@
       y += hh + 14;
       const lb = partLabel(d), v = eur(d.importe); let fs = 20; do { font('700 ' + fs + 'px ' + sans, INK); if (c.measureText(lb).width + c.measureText(v).width + 10 <= IN) break } while (--fs > 14); row(lb, v, c.font, INK, 27);
       if (d.bizum) { y += 2; row('Bizum', d.bizum, b, INK, 20) }
+      // QR con el enlace para añadir la parte o descargar la app (d.qr = objeto de vendor/qrcode.js)
+      if (d.qr) { hr(); const q = d.qr, n = q.getModuleCount(), sz = 156, m = sz / n, x0 = (W - sz) / 2; y += 4; if (draw) { c.fillStyle = '#fff'; c.fillRect(x0 - 12, y - 4, sz + 24, sz + 20); c.fillStyle = '#111'; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (q.isDark(i, j)) c.fillRect(x0 + j * m, y + 4 + i * m, m + .15, m + .15) } y += sz + 24; mid(d.qrTxt || '', '600 13px ' + sans, INK, 18) }
       hr(); mid(t('tk_thanks'), s, GR, 17); return y + 24 };
     const H = Math.ceil(paint(false)), S = Math.min(3, 10000 / (H + 2 * M)); cv.width = Math.round((W + 2 * M) * S); cv.height = Math.round((H + 2 * M) * S);
     c = cv.getContext('2d'); c.scale(S, S); c.fillStyle = '#dcd9d0'; c.fillRect(0, 0, W + 2 * M, H + 2 * M); c.translate(M, M);
