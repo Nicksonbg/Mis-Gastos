@@ -26,7 +26,7 @@ from store import DEV, store
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 12 * 1024 * 1024  # fotos y copias de seguridad
 
-APP_VERSION = "web-93"
+APP_VERSION = "web-94"
 FB_CFG = {
     "apiKey": "AIzaSyDCJX-0ByjCWV-mtH-WNop5-6wVF76JBAs",
     "authDomain": "personal-balance-dccca.firebaseapp.com",
@@ -683,6 +683,13 @@ def mov_save():
     mid = request.form.get("id")
     m = next((x for x in S["movimientos"] if x.get("id") == mid), None) if mid else None
     if m:
+        # Gasto dividido (se hace en la app): aquí se edita solo la parte propia, el total del ticket no cambia
+        if m.get("div") and v.get("importe") != m.get("importe"):
+            if r2(v.get("importe")) > r2(m.get("total")):
+                for k in ("div", "total", "propia", "div_nom"):
+                    m.pop(k, None)
+            else:
+                m["propia"] = True
         m.update(v)
     else:
         S["movimientos"].append({"id": calc.uid(), **v})

@@ -26,7 +26,8 @@
     tk_total: ['TOTAL', 'TOTAL', 'ОБЩО'], tk_disc: ['Descuentos', 'Discounts', 'Отстъпки'], tk_items: ['{n} artículos', '{n} items', '{n} артикула'], tk_item1: ['1 artículo', '1 item', '1 артикул'],
     tk_pay: ['Pago', 'Payment', 'Плащане'], tk_thanks: ['Ticket electrónico · Personal Balance', 'E-receipt · Personal Balance', 'Електронна бележка · Personal Balance'],
     tk_close: ['Cerrar', 'Close', 'Затвори'], tk_cat: ['Categoría', 'Category', 'Категория'],
-    tk_split: ['Dividido', 'Split', 'Разделено'], tk_part: ['Tu parte proporcional', 'Your proportional share', 'Твоят пропорционален дял'],
+    tk_split: ['Dividido', 'Split', 'Разделено'], tk_part: ['Tu parte proporcional', 'Your proportional share', 'Твоят пропорционален дял'], tk_mine: ['Tu parte', 'Your share', 'Твоят дял'],
+    tk_of: ['Parte de {n}', '{n}\'s share', 'Дял на {n}'], tk_rest: ['Los demás ({n})', 'The others ({n})', 'Останалите ({n})'], tk_each: ['{v} cada uno', '{v} each', '{v} всеки'],
     queued: ['Sin conexión: guardé la foto, la leeré cuando vuelva el internet.', 'Offline: I saved the photo, I\'ll read it when the internet is back.', 'Без връзка: запазих снимката, ще я прочета при интернет.'],
   };
   const t = (k, p) => { let s = TX[k][I]; for (const a in (p || {})) s = s.replace('{' + a + '}', p[a]); return s };
@@ -177,6 +178,9 @@
   const fdate = s => { if (!s) return ''; const [y, m, d] = String(s).split('-'); return d && m && y ? `${d}/${m}/${y}` : s };
   function barcode(seed) { let h = 0; for (const ch of String(seed || 'pb')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     let x = 0, b = ''; for (let i = 0; i < 46; i++) { h = (h * 1103515245 + 12345) >>> 0; const w = 1 + (h >>> 29) % 3; if (i % 2 === 0) b += `<rect x="${x}" width="${w}" height="34"/>`; x += w } return `<svg class="bc" viewBox="0 0 ${x} 34" preserveAspectRatio="none" fill="#1d1d1d" aria-hidden="true">${b}</svg>` }
+  // Lo que paga cada uno de los demás en un gasto dividido, al céntimo (los céntimos sueltos van a los primeros)
+  window.pbReparto = d => { const k = Math.max(1, (d.div || 2) - 1), c = Math.max(0, Math.round((+d.total || 0) * 100) - Math.round((+d.importe || 0) * 100)), b = Math.floor(c / k); return Array.from({ length: k }, (_, i) => (b + (i < c % k ? 1 : 0)) / 100) };
+  const partLabel = d => d.parteDe ? t('tk_of', { n: d.parteDe }) : t(d.propia ? 'tk_mine' : 'tk_part');
   window.pbTicketHTML = d => {
     const tk = d.ticket || d, lin = d.lineas || [], n2 = v => (+v).toLocaleString(L === 'en' ? 'en-GB' : L === 'bg' ? 'bg-BG' : 'es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const disc = lin.filter(x => x.importe < 0).reduce((a, x) => a + x.importe, 0), nItems = lin.filter(x => x.importe >= 0).length;
@@ -196,13 +200,47 @@
     if (d.categoria) h += `<div class="r s"><span>${esc(t('tk_cat'))}</span><span>${esc(d.categoria)}</span></div>`;
     if (d.div) {
       h += `<hr><div class="stamp"><span>${esc(t('tk_split'))}<br>÷ ${d.div}</span></div>`;
-      h += `<div class="r tot part" style="--k:${Math.min(1, 28 / (t('tk_part') + eur(d.importe)).length).toFixed(3)}"><span>${esc(t('tk_part'))}</span><span>${eur(d.importe)}</span></div>`;
+      const lb = partLabel(d);
+      h += `<div class="r tot part" style="--k:${Math.min(1, 28 / (lb + eur(d.importe)).length).toFixed(3)}"><span>${esc(lb)}</span><span>${eur(d.importe)}</span></div>`;
+      if (d.propia && d.total != null) { const o = window.pbReparto(d), a = Math.min(...o), z = Math.max(...o), v = a === z ? eur(a) : eur(a) + ' – ' + eur(z);
+        h += `<div class="r s"><span>${esc(t('tk_rest', { n: o.length }))}</span><span>${esc(o.length > 1 ? t('tk_each', { v }) : v)}</span></div>` }
     }
     h += `<hr>${barcode((tk.comercio || '') + d.fecha + d.importe)}<div class="c s">${esc(t('tk_thanks'))}</div></div></div>`;
     return h;
   };
   // Desplegar el ticket debajo de la fila pulsada (y recogerlo al volver a pulsar)
   const asTicket = d => (d.lineas && d.lineas.length) ? d : { ...d, lineas: [{ desc: d.concepto || d.categoria || '—', cant: 1, importe: +((d.div && d.total != null) ? d.total : d.importe) || 0 }], ticket: d.ticket || { comercio: d.concepto || d.categoria || '' } };
+  // El mismo ticket dibujado como imagen, para mandárselo a otra persona. d.parteDe = nombre, d.importe = su parte, d.bizum = teléfono (opcional)
+  window.pbTicketCanvas = d0 => {
+    const d = asTicket(d0), tk = d.ticket || {}, lin = d.lineas || [], W = 320, M = 14, X = 18, R = W - X, IN = R - X;
+    const mono = '"DM Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace', sans = 'Inter,system-ui,sans-serif', INK = '#1d1d1d', GR = '#666';
+    const n2 = v => (+v).toLocaleString({ es: 'es-ES', en: 'en-GB', bg: 'bg-BG' }[L] || 'es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const cv = document.createElement('canvas'); let c = cv.getContext('2d');
+    const wrap = (s, w) => { const out = []; let cur = ''; for (let p of String(s).split(/\s+/)) { const j = cur ? cur + ' ' + p : p; if (c.measureText(j).width <= w) { cur = j; continue } if (cur) out.push(cur); while (c.measureText(p).width > w && p.length > 1) { let k = p.length - 1; while (k > 1 && c.measureText(p.slice(0, k)).width > w) k--; out.push(p.slice(0, k)); p = p.slice(k) } cur = p } if (cur) out.push(cur); return out.length ? out : [''] };
+    const paint = draw => { let y = 26;
+      const font = (f, col) => { c.font = f; c.fillStyle = col };
+      const mid = (s, f, col, lh) => { font(f, col); c.textAlign = 'center'; for (const l of wrap(s, IN)) { if (draw) c.fillText(l, W / 2, y + lh * .74); y += lh } };
+      const row = (a, b, f, col, lh) => { font(f, col); const bw = b ? c.measureText(b).width : 0, ls = wrap(a, IN - (bw ? bw + 8 : 0)); if (draw) { c.textAlign = 'right'; if (b) c.fillText(b, R, y + lh * .74); c.textAlign = 'left'; ls.forEach((l, i) => c.fillText(l, X, y + lh * (i + .74))) } y += lh * ls.length };
+      const hr = () => { y += 10; if (draw) { c.strokeStyle = '#b9b6ac'; c.lineWidth = 1.5; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(X, y); c.lineTo(R, y); c.stroke(); c.setLineDash([]) } y += 11 };
+      const s = '11.5px ' + mono, b = '13px ' + mono;
+      mid((tk.comercio || d.concepto || '').toUpperCase(), '800 18px ' + sans, INK, 22); y += 4;
+      if (tk.direccion) mid(tk.direccion, s, GR, 17); if (tk.nif) mid('NIF ' + tk.nif, s, GR, 17);
+      hr(); row(fdate(d.fecha) + (tk.hora ? ' · ' + tk.hora : ''), tk.num_ticket ? 'Nº ' + tk.num_ticket : '', s, GR, 17); hr();
+      for (const x of lin) { const q = +x.cant || 1; row(x.desc, n2(x.importe), b, x.importe < 0 ? '#1f7a4d' : INK, 19); if (q !== 1 && x.importe > 0) row('  ' + String(q).replace('.', L === 'en' ? '.' : ',') + ' × ' + n2(x.importe / q), '', s, '#777', 17) }
+      hr(); row(t('tk_total'), eur(d.total != null ? d.total : d.importe), '700 20px ' + mono, INK, 29); hr();
+      // Sello
+      const f = 31, w1 = t('tk_split').toUpperCase(), w2 = '÷ ' + d.div; font('700 ' + f + 'px ' + mono, '#b5605a'); let bw = c.measureText(w1).width + 28, k = Math.min(1, 205 / bw), bh = 86;
+      const an = 18 * Math.PI / 180, hh = (bw * Math.sin(an) + bh * Math.cos(an)) * k; y += 2;
+      if (draw) { c.save(); c.translate(W / 2, y + hh / 2); c.rotate(-an); c.scale(k, k); c.strokeStyle = '#b5605a'; c.lineWidth = 3; const x0 = -bw / 2, y0 = -bh / 2, r = 12; c.beginPath(); c.moveTo(x0 + r, y0); c.arcTo(x0 + bw, y0, x0 + bw, y0 + bh, r); c.arcTo(x0 + bw, y0 + bh, x0, y0 + bh, r); c.arcTo(x0, y0 + bh, x0, y0, r); c.arcTo(x0, y0, x0 + bw, y0, r); c.closePath(); c.stroke(); c.textAlign = 'center'; c.fillText(w1, 0, -7); c.fillText(w2, 0, 27); c.restore() }
+      y += hh + 14;
+      const lb = partLabel(d), v = eur(d.importe); let fs = 20; do { font('700 ' + fs + 'px ' + sans, INK); if (c.measureText(lb).width + c.measureText(v).width + 10 <= IN) break } while (--fs > 14); row(lb, v, c.font, INK, 27);
+      if (d.bizum) { y += 2; row('Bizum', d.bizum, b, INK, 20) }
+      hr(); mid(t('tk_thanks'), s, GR, 17); return y + 24 };
+    const H = Math.ceil(paint(false)), S = Math.min(3, 10000 / (H + 2 * M)); cv.width = Math.round((W + 2 * M) * S); cv.height = Math.round((H + 2 * M) * S);
+    c = cv.getContext('2d'); c.scale(S, S); c.fillStyle = '#dcd9d0'; c.fillRect(0, 0, W + 2 * M, H + 2 * M); c.translate(M, M);
+    c.fillStyle = '#fbfaf5'; c.beginPath(); c.moveTo(0, 6); const st = W / 54; for (let i = 0; i < 54; i++) c.lineTo((i + 1) * st, i % 2 ? 6 : 0); for (let i = 54; i > 0; i--) c.lineTo(i * st, i % 2 ? H : H - 6); c.lineTo(0, H - 6); c.closePath(); c.fill();
+    paint(true); return cv;
+  };
   function collapse(tr) {
     const row = tr.nextElementSibling; if (!row || !row.classList.contains('pbt-row')) return;
     const sl = row.querySelector('.pbt-slide'); sl.style.height = sl.scrollHeight + 'px'; sl.offsetHeight;
