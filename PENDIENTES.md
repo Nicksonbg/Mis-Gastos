@@ -18,12 +18,15 @@ App v76 · web-52.
 - [ ] "Pro" decidido y comprobado en el servidor (cuando se construya la versión de pago)
 - [ ] CSP más estricta con script-src (red extra contra XSS; requiere nonces)
 - [ ] Más adelante: conectar el banco (open banking, de pago)
+- [ ] **Niko** — Probar en el iPhone el envío de un gasto dividido por WhatsApp, e-mail y Telegram (v116)
 - [ ] Prueba piloto con 10–20 personas
 - [ ] **Niko** — Publicar en Google Play y App Store cuando todo esté listo
 - [ ] Admin dentro de la app (PWA): dibujar el panel (uso, usuarios, mensajes) de forma nativa dentro de la app, en vez de abrir la web en otra pestaña. Requiere crear endpoints JSON protegidos (Bearer + admin) y rehacer cada vista en la app. De momento la pestaña "Admin" abre el panel web (que se ve igual porque es el mismo).
 
 ## Hecho (desde la v50)
 
+- [x] (2026-12-25, v116) Dividir un gasto: opción **Mi parte es distinta** (el resto se reparte entre los demás, al céntimo) y **enviar a cada uno su parte** (foto del ticket, mensaje corto o con productos; WhatsApp, e-mail, Telegram u otro; Bizum opcional).
+- [x] (2026-12-25, v115) Ticket dividido: sello rojo grande, «Tu parte proporcional» en una línea y textos largos sin pisar los precios.
 - [x] (2026-11-27) Selector de mes: pulsar el nombre del mes abre un menú para saltar a cualquier mes (app y web), sin pasar mes a mes.
 - [x] (2026-11-27) Importación automática de facturas (semiautomática): robots semanales (lunes) leen el correo de **Fenie/luz** (del PDF) y **Digi** (del cuerpo) y envían un correo con un enlace de "un toque" que crea/actualiza el gasto fijo tras confirmar. Pilot: solo Niko (se lee su Gmail).
 - [x] (2026-11-27) Gastos fijos con **mes de inicio** (`desde`): un gasto fijo puede empezar en su mes de cargo y no aparece ni cuenta en meses anteriores (p. ej. la luz empieza en diciembre).

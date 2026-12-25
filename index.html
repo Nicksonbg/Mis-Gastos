@@ -860,8 +860,12 @@ html #pb-rep-btn{box-sizing:border-box;height:44px;display:inline-flex;align-ite
     <div class="divbody" id="div-body" hidden>
       <div class="steprow"><span class="lbl" data-i="div_q"></span>
         <div class="stepper"><button type="button" id="div-minus" aria-label="−">−</button><span class="n" id="div-n">2</span><button type="button" id="div-plus" aria-label="+">＋</button></div></div>
-      <div class="divres">
-        <div class="rrow"><span data-i="div_each"></span><b id="div-each"></b></div>
+      <div class="divseg" id="div-modo"><button type="button" data-m="0" data-i="div_ig"></button><button type="button" data-m="1" data-i="div_dist"></button></div>
+      <div class="steprow divmia" id="div-mia" hidden><label class="lbl" for="div-mio" data-i="div_yo"></label><input id="div-mio" type="number" step="0.01" min="0" inputmode="decimal"></div>
+      <div class="diverr" id="div-err" role="alert"></div>
+      <div class="divres" id="div-res">
+        <div class="rrow" id="div-restr"><span data-i="div_queda"></span><b id="div-rest"></b></div>
+        <div class="rrow"><span id="div-eachl"></span><b id="div-each"></b></div>
         <div class="rmine"><div class="k" data-i="div_mine"></div><div class="v" id="div-mine"></div><div class="sub" id="div-sub"></div></div>
       </div>
     </div>
@@ -890,7 +894,35 @@ html #pb-rep-btn{box-sizing:border-box;height:44px;display:inline-flex;align-ite
 #mov-div .rmine .k{font-size:12px;color:var(--accent);font-weight:600}
 #mov-div .rmine .v{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
 #mov-div .rmine .sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.divseg{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:4px;margin-top:13px}
+.divseg button{flex:1;border:0;border-radius:9px;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:600;line-height:1.2;padding:11px 4px;cursor:pointer}
+.divseg button.on{background:var(--accent-soft);color:var(--accent)}
+#mov-div .divmia{margin-top:12px}#mov-div .divmia[hidden],#mov-div .rrow[hidden],#mov-div .divres[hidden]{display:none}
+#mov-div .divmia input{width:124px;height:42px;text-align:right;font-size:18px;font-weight:700;margin:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);padding:0 12px}
+#mov-div .diverr{color:var(--bad);font-size:13px;margin-top:10px}#mov-div .diverr:empty{display:none}
+.pbt-env{display:flex;justify-content:center;margin:4px 0 14px}
+#dlg-env .sec{font-size:13px;color:var(--muted);margin:16px 0 8px}#dlg-env .ppl{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#dlg-env .pp{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:4px 12px;background:var(--bg);cursor:pointer}#dlg-env .pp.on{border-color:var(--accent)}
+#dlg-env .pp input{flex:1;min-width:0;background:none;border:0;outline:0;box-shadow:none;color:var(--text);font:inherit;font-size:16px;font-weight:600;padding:9px 0;margin:0}#dlg-env .pp b{white-space:nowrap;font-variant-numeric:tabular-nums}#dlg-env .pp .ok{color:var(--accent);font-weight:700}
+#dlg-env .biz{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;min-height:42px}#dlg-env .biz input[type=checkbox]{width:20px;height:20px;margin:0;flex:none}#dlg-env .biz input[type=tel]{width:150px;margin:0 0 0 auto;font-size:16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);padding:9px 12px}
+#dlg-env .chat{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;justify-content:flex-end}#dlg-env .bub{background:#1c4a38;color:#f2f5f3;border-radius:14px 14px 4px 14px;padding:10px 12px;max-width:94%;font-size:15px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}#dlg-env .bub img{display:block;width:290px;max-width:100%;border-radius:8px;margin-bottom:8px}
+#env-menu{margin-top:10px;border:1px solid var(--line);border-radius:18px;background:var(--bg);padding:14px 8px 12px;animation:envm .22s cubic-bezier(.2,.8,.2,1)}@keyframes envm{from{opacity:0;transform:translateY(-8px)}}@media(prefers-reduced-motion:reduce){#env-menu{animation:none}}.env-m{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.env-m button{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;padding:4px 0;color:var(--text);font:inherit;font-size:12.5px;cursor:pointer}.env-m button:active{opacity:.6}.env-m i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;overflow:hidden}.env-m svg{width:25px;height:25px}#env-nota{margin:12px 8px 0;text-align:center}
+#dlg-env .act{display:flex;gap:8px;margin-top:14px}#dlg-env .act .btn{flex:1}#dlg-env [hidden]{display:none!important}
 </style>
+<dialog id="dlg-env"><form method="dialog"><h3 data-i="env_t" style="margin-bottom:4px"></h3><div class="muted small" id="env-sub"></div>
+  <div class="sec" data-i="env_1"></div><div class="ppl" id="env-ppl"></div>
+  <div class="sec" data-i="env_2"></div><div class="divseg" id="env-modo" style="margin-top:0"><button type="button" data-m="2" data-i="env_foto"></button><button type="button" data-m="0" data-i="env_corto"></button><button type="button" data-m="1" data-i="env_prod"></button></div>
+  <div class="biz"><input type="checkbox" id="env-bz"><label for="env-bz" data-i="env_bz"></label><input type="tel" id="env-tel" data-ip="env_tel" autocomplete="tel" maxlength="20" hidden></div>
+  <div class="sec" data-i="env_3"></div><div class="chat"><div class="bub" id="env-bub"></div></div>
+  <div class="act"><button type="button" class="btn" id="env-wa" aria-expanded="false" aria-controls="env-menu"></button></div>
+  <div id="env-menu" hidden><div class="env-m">
+    <button type="button" data-via="wa"><i style="background:#25d366"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></i><span>WhatsApp</span></button>
+    <button type="button" data-via="mail"><i style="background:#e2574c"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7.5l8 6 8-6"/></svg></i><span>E-mail</span></button>
+    <button type="button" data-via="tg"><i style="background:#fff"><svg viewBox="0 0 24 24" fill="#26a5e4" style="width:46px;height:46px" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></i><span>Telegram</span></button>
+    <button type="button" data-via="mas"><i style="background:var(--chip,#3a3a3e)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></i><span data-i="env_otro"></span></button>
+  </div><p class="muted small" id="env-nota" data-i="env_nota"></p></div>
+  <div class="row" style="margin-top:8px"><span class="spacer"></span><button class="btn ghost" value="cancel" data-i="tk_close"></button></div>
+</form></dialog>
 <dialog id="dlg-imp"><form method="dialog" id="f-imp">
   <h3 data-i="imp_t"></h3>
   <div id="imp-step1">
@@ -1330,29 +1362,40 @@ function renderDia(){const mk=mkOf(diaOff),[y,m]=mk.split('-').map(Number);
   $('#dia-lbl').textContent=t('meses').split('|')[m-1]+' '+y;
   const ms=(S.movimientos||[]).filter(x=>(x.fecha||'').slice(0,7)===mk).sort((a,b)=>a.fecha<b.fecha?1:a.fecha>b.fecha?-1:0);
   $('#dia-body').innerHTML=ms.map(x=>{const pend=x.pendiente,chip=pend?` <span class="small" style="background:var(--warn);color:#fff;border-radius:6px;padding:1px 6px;white-space:nowrap">📷 ${t(x.ilegible?'tk_ileg':'tk_pend')}</span>`:(x.lineas&&x.lineas.length?` <span class="small" title="${x.lineas.length}">🧾</span>`:'');
-    const dstamp=x.div?` <span class="small" style="border:1px solid var(--accent);color:var(--accent);border-radius:6px;padding:1px 6px;white-space:nowrap;font-weight:700">➗ ${t('div_stamp')} ÷${x.div}</span>`:'';
+    const dstamp=x.div?` <span class="small" style="border:1px solid #c9736c;color:#c9736c;border-radius:6px;padding:1px 6px;white-space:nowrap;font-weight:700">${t('div_stamp')} ÷${x.div}</span>`:'';
     return `<tr data-mid="${x.id}"${pend?' style="cursor:pointer"':''}><td>${fmtD(x.fecha).slice(0,5)}</td><td>${esc(pend?t('tk_pend_c'):(x.concepto||'—'))}${chip}${dstamp}</td><td class="hide-sm muted">${esc(x.categoria||'')}</td><td class="n">${pend?'<span class="muted">—</span>':money(x.importe)}</td><td class="n" style="white-space:nowrap">${(!pend||x.ilegible)?`<button class="icon" data-em="${x.id}" title="${t('editar')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg></button>`:''}<button class="icon" data-dm="${x.id}" title="${t('borrar')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></td></tr>`}).join('')||`<tr><td colspan="5" class="muted">${t('mov_empty')}</td></tr>`;
   $('#dia-total').textContent=money(ms.reduce((a,x)=>a+(x.pendiente?0:+x.importe||0),0));pbPendBadge()}
 $('#g-seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;['fijos','dia','ing','pres'].forEach(k=>$('#gp-'+k).classList.toggle('hidden',k!==b.dataset.gp));document.querySelectorAll('#g-seg button').forEach(x=>x.classList.toggle('on',x===b))});
 $('#dia-prev').onclick=()=>{diaOff--;renderDia()};$('#dia-next').onclick=()=>{diaOff++;renderDia()};
 const dM=$('#dlg-mov'),fM=$('#f-mov');let editM=null;
-let movDiv=false,movNp=2;
+let movDiv=false,movNp=2,movProp=false;
+const cts=v=>Math.round((+v||0)*100),elMio=$('#div-mio');
 function movDivUpd(){
-  const tot=+fM.importe.value||0,each=movNp>0?tot/movNp:tot;
+  const tot=cts(fM.importe.value)/100,mio=movProp?cts(elMio.value)/100:r2(tot/movNp),bad=movDiv&&movProp&&mio>tot;
   $('#div-n').textContent=movNp;
-  $('#div-each').textContent=money(each);
-  $('#div-mine').textContent=money(each);
-  $('#div-sub').textContent=money(tot)+' ÷ '+movNp+' '+t('div_ppl');
+  document.querySelectorAll('#div-modo button').forEach(b=>b.classList.toggle('on',(b.dataset.m==='1')===movProp));
+  $('#div-mia').hidden=$('#div-restr').hidden=!movProp;
+  elMio.disabled=!(movDiv&&movProp);elMio.required=movDiv&&movProp;
+  const er=bad?t('div_err',{v:money(tot)}):'';$('#div-err').textContent=er;elMio.setCustomValidity(er);$('#div-res').hidden=bad;
+  if(!bad){const k=movNp-1,rest=cts(tot)-cts(mio),a=Math.floor(rest/k)/100;
+    $('#div-rest').textContent=money(rest/100);
+    $('#div-eachl').textContent=!movProp?t('div_each'):k>1?t('div_otros',{n:k}):t('div_otra');
+    $('#div-each').textContent=!movProp?money(tot/movNp):rest%k?money(a)+' – '+money(a+.01):money(a);
+    $('#div-mine').textContent=money(mio);
+    $('#div-sub').textContent=movProp?t('div_menos',{t:money(tot),r:money(rest/100)}):money(tot)+' ÷ '+movNp+' '+t('div_ppl');}
   $('#div-body').hidden=!movDiv;$('#div-sw').classList.toggle('on',movDiv);
 }
 function movDivReset(x){
-  if(x&&x.div){movDiv=true;movNp=x.div;if(x.total!=null)fM.importe.value=x.total;}
+  movProp=false;elMio.value='';
+  if(x&&x.div){movDiv=true;movNp=x.div;if(x.total!=null)fM.importe.value=x.total;if(x.propia){movProp=true;elMio.value=x.importe}}
   else{movDiv=false;movNp=2;}
   movDivUpd();
 }
 $('#div-sw').onclick=()=>{movDiv=!movDiv;movDivUpd();};
 $('#div-minus').onclick=()=>{if(movNp>2){movNp--;movDivUpd();}};
 $('#div-plus').onclick=()=>{if(movNp<30){movNp++;movDivUpd();}};
+$('#div-modo').onclick=e=>{const b=e.target.closest('button');if(!b)return;movProp=b.dataset.m==='1';movDivUpd();if(movProp)elMio.focus()};
+elMio.addEventListener('input',movDivUpd);
 fM.importe.addEventListener('input',()=>{if(movDiv)movDivUpd();});
 function openMov(x){editM=x||null;$('#dlg-mov-t').textContent=x?t('mov_edit'):t('mov_new');fM.importe.value=x?.importe??'';fM.fecha.value=x?.fecha||todayISO();fM.categoria.value=x?.categoria||'';fM.concepto.value=x?.concepto||'';movDivReset(x);dM.showModal();setTimeout(()=>fM.importe.focus(),50)}
 $('#add-mov').onclick=()=>openMov();
@@ -1386,13 +1429,59 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator
 dM.addEventListener('close',()=>{if(dM.returnValue!=='ok')return;const v={fecha:fM.fecha.value||todayISO(),importe:r2(fM.importe.value),categoria:fM.categoria.value.trim(),concepto:fM.concepto.value.trim()};
   const sc=window.pbLastScan;if(sc&&Array.isArray(sc.lineas)&&sc.lineas.length)v.lineas=sc.lineas.slice(0,120);
   if(sc)v.ticket={comercio:sc.comercio||'',direccion:sc.direccion||'',nif:sc.nif||'',hora:sc.hora||'',forma_pago:sc.forma_pago||'',num_ticket:sc.num_ticket||''};
-  if(movDiv&&movNp>1){const total=v.importe;v.total=total;v.importe=r2(total/movNp);v.div=movNp;}
-  S.movimientos=S.movimientos||[];if(editM){if(editM.pendiente){editM.pendiente=false;delete editM.ilegible;if(editM.foto_id){idbDel(editM.foto_id);delete editM.foto_id}}Object.assign(editM,v);if(!(movDiv&&movNp>1)){delete editM.div;delete editM.total;}}else S.movimientos.push({id:uid(),...v});save()});
+  if(movDiv&&movNp>1){const total=v.importe;v.total=total;v.importe=movProp?r2(elMio.value):r2(total/movNp);v.div=movNp;if(movProp)v.propia=true;}
+  S.movimientos=S.movimientos||[];if(editM){if(editM.pendiente){editM.pendiente=false;delete editM.ilegible;if(editM.foto_id){idbDel(editM.foto_id);delete editM.foto_id}}Object.assign(editM,v);if(!(movDiv&&movNp>1)){delete editM.div;delete editM.total;delete editM.div_nom;}if(!v.propia)delete editM.propia;}else S.movimientos.push({id:uid(),...v});save()});
 $('#dia-body').addEventListener('click',e=>{const b=e.target.closest('button');
   if(!b){const tr=e.target.closest('tr[data-mid]');if(!tr)return;const mv0=S.movimientos.find(y=>y.id===tr.dataset.mid);if(mv0&&mv0.pendiente){pbShowFoto(mv0);return}if(window.pbToggleTicket){window.pbToggleTicket(tr,mv0,5);
-    const nx=tr.nextElementSibling;if(nx&&nx.classList&&nx.classList.contains('pbt-row')){const box=nx.querySelector('.pbt-slide-in');if(box&&!box.querySelector('.fd-rep')){box.insertAdjacentHTML('beforeend',reportBarHTML());const sl=nx.querySelector('.pbt-slide');if(sl&&sl.classList.contains('open'))requestAnimationFrame(()=>{sl.style.height=sl.firstElementChild.scrollHeight+'px'})}}}return}
+    const nx=tr.nextElementSibling;if(nx&&nx.classList&&nx.classList.contains('pbt-row')){const box=nx.querySelector('.pbt-slide-in');if(box&&!box.querySelector('.fd-rep')){if(mv0.div&&mv0.total!=null&&window.pbTicketCanvas)box.insertAdjacentHTML('beforeend',`<div class="pbt-env"><button class="btn sm" type="button" data-env="${mv0.id}">📤 ${t('env_btn')}</button></div>`);box.insertAdjacentHTML('beforeend',reportBarHTML());const sl=nx.querySelector('.pbt-slide');if(sl&&sl.classList.contains('open'))requestAnimationFrame(()=>{sl.style.height=sl.firstElementChild.scrollHeight+'px'})}}}return}
+  if(b.dataset.env)return openEnv(S.movimientos.find(x=>x.id===b.dataset.env));
   if(b.dataset.em)openMov(S.movimientos.find(x=>x.id===b.dataset.em));
   if(b.dataset.dm){const x=S.movimientos.find(y=>y.id===b.dataset.dm);ask(t('ask_borrar_mov',{n:x.pendiente?t('tk_pend_c'):(x.concepto||x.categoria)}),'',t('borrar'),false,true).then(ok=>{if(ok){if(x.foto_id)idbDel(x.foto_id);S.movimientos=S.movimientos.filter(y=>y!==x);save()}})}});
+/* ---- Enviar a cada persona su parte de un gasto dividido. La app solo prepara el mensaje o la foto: lo envía el usuario. ---- */
+const dE=$('#dlg-env'),KEY_BZ='pb-bizum';let envX=null,envP=[],envI=0,envM=2,envBlob=null,envN=0,envT=0;
+const envTel=()=>$('#env-bz').checked?$('#env-tel').value.trim():'';
+const envSitio=()=>envX.ticket?.comercio||envX.concepto||envX.categoria||'';
+function envTexto(){const p=envP[envI],n=p.n.trim(),v={s:envSitio(),f:fmtD(envX.fecha),t:dinero(envX.total),n:envX.div,p:dinero(p.v)}; // siempre el importe real, aunque estén ocultos en pantalla
+  let x=(n?t('env_hola',{n}):t('env_hola0'))+' 🧾 '+t(envM===2?'env_m_foto':'env_m',v);
+  if(envM===1)x+='\n\n'+envX.lineas.map(l=>'· '+l.desc+(+l.cant>1?' ×'+l.cant:'')+': '+dinero(l.importe)).join('\n');
+  if(envM<2)x+='\n\n'+t('env_m_tot',v);
+  if(envTel())x+='\n\n'+t('env_m_bz',{n:envTel()});return x}
+function envFoto(){const id=++envN,p=envP[envI];envBlob=null;$('#env-wa').disabled=true;$('#env-wa').textContent=t('env_prep');
+  const cv=window.pbTicketCanvas({...envX,importe:p.v,parteDe:p.n.trim()||t('env_per',{n:envI+1}),propia:false,bizum:envTel()});
+  cv.toBlob(b=>{if(id!==envN)return;envBlob=b;$('#env-wa').disabled=!b;$('#env-wa').textContent=t('env_env');const im=$('#env-bub img');if(im&&b){if(im.src)URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(b)}},'image/png')}
+function envUpd(rapido){document.querySelectorAll('#env-ppl .pp').forEach((e,i)=>{e.classList.toggle('on',i===envI);e.querySelector('.ok').hidden=!envP[i].ok});
+  document.querySelectorAll('#env-modo button').forEach(b=>b.classList.toggle('on',+b.dataset.m===envM));
+  $('#env-tel').hidden=!$('#env-bz').checked;const bub=$('#env-bub');let tx=bub.querySelector('span');if(!tx){bub.innerHTML='<img alt=""><span></span>';tx=bub.querySelector('span')}
+  bub.querySelector('img').hidden=envM!==2;tx.textContent=envTexto();$('#env-nota').hidden=envM!==2;clearTimeout(envT);
+  if(envM===2){envN++;envBlob=null;$('#env-wa').disabled=true;envT=setTimeout(envFoto,rapido?0:250)}else{envN++;$('#env-wa').disabled=false;$('#env-wa').textContent=t('env_env')}}
+function openEnv(x){if(!x||!x.div||!window.pbReparto)return;envX=x;envI=0;envM=2;const nm=Array.isArray(x.div_nom)?x.div_nom:[];envP=window.pbReparto(x).map((v,i)=>({v,n:String(nm[i]||'')}));
+  $('#env-sub').textContent=t('env_sub',{s:envSitio(),t:money(x.total),n:x.div,p:money(x.importe)});
+  $('#env-ppl').innerHTML=envP.map((p,i)=>`<div class="pp" data-i="${i}"><input value="${esc(p.n)}" placeholder="${esc(t('env_per',{n:i+1}))}" aria-label="${esc(t('env_per',{n:i+1}))}" maxlength="18" autocomplete="off"><span class="ok" hidden>✓</span><b>${money(p.v)}</b></div>`).join('');
+  $('#env-modo [data-m="1"]').hidden=!(x.lineas&&x.lineas.length);let bz='';try{bz=localStorage.getItem(KEY_BZ)||''}catch(e){}$('#env-tel').value=bz;$('#env-bz').checked=false;
+  envMenu(false);envUpd(1);dE.showModal();document.activeElement?.blur?.();dE.scrollTop=0}
+$('#env-ppl').addEventListener('click',e=>{const r=e.target.closest('.pp');if(r&&+r.dataset.i!==envI){envI=+r.dataset.i;envUpd(1)}});
+$('#env-ppl').addEventListener('focusin',e=>{const i=+e.target.closest('.pp').dataset.i;if(i!==envI){envI=i;envUpd(1)}});
+$('#env-ppl').addEventListener('input',e=>{envP[+e.target.closest('.pp').dataset.i].n=e.target.value;envUpd()});
+dE.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();e.target.blur()}});
+$('#env-modo').onclick=e=>{const b=e.target.closest('button');if(b){envM=+b.dataset.m;envUpd(1)}};
+$('#env-bz').onchange=()=>{envUpd(1);if($('#env-bz').checked&&!$('#env-tel').value)$('#env-tel').focus()};
+$('#env-tel').oninput=()=>{try{localStorage.setItem(KEY_BZ,$('#env-tel').value.trim())}catch(e){}envUpd()};
+const envHecho=p=>{p.ok=true;envMenu(false);envUpd(1)};
+function envMenu(on){$('#env-menu').hidden=!on;$('#env-wa').setAttribute('aria-expanded',on);if(on)requestAnimationFrame(()=>$('#env-menu').scrollIntoView({block:'nearest',behavior:'smooth'}))}
+$('#env-wa').onclick=()=>envMenu($('#env-menu').hidden);
+// Un enlace de WhatsApp, correo o Telegram solo puede llevar texto: la foto sale por el menú de compartir del móvil
+async function envFotoVa(p){const b=envBlob;if(!b)return;const file=new File([b],'ticket.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:envTexto()});envHecho(p)}catch(e){if(e&&e.name!=='AbortError')envBaja(b)}}else envBaja(b)}
+async function envMas(p){const text=envTexto();if(navigator.share){try{await navigator.share({text});envHecho(p)}catch(e){}return}
+  try{await navigator.clipboard.writeText(text);pbToast(t('env_copia'))}catch(e){pbToast(t('env_nocopia'))}}
+$('#env-menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=envP[envI],q=encodeURIComponent(envTexto()),v=b.dataset.via;
+  if(envM===2)return envFotoVa(p);if(v==='mas')return envMas(p);
+  if(v==='mail')location.href='mailto:?subject='+encodeURIComponent(t('env_asunto',{s:envSitio()}))+'&body='+q.replace(/%0A/g,'%0D%0A');
+  else window.open(v==='wa'?'https://wa.me/?text='+q:'https://t.me/share/url?url='+q,'_blank','noopener');
+  envHecho(p)};
+function envBaja(b){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ticket.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);pbToast(t('env_baja'))}
+// Los nombres se guardan con el gasto para no volver a escribirlos
+dE.addEventListener('close',()=>{const x=envX&&(S.movimientos||[]).find(y=>y.id===envX.id),nm=envP.map(p=>p.n.trim());envN++;clearTimeout(envT);if(x&&JSON.stringify(nm)!==JSON.stringify(x.div_nom||nm.map(()=>''))){x.div_nom=nm;save()}});
 /* ---- Importar movimientos del banco (PDF, Excel o CSV). Todo se lee en el dispositivo; nada se sube. ---- */
 (function(){
   const dI=$('#dlg-imp');if(!dI)return;
@@ -1682,6 +1771,19 @@ function renderSum(){const n=new Date(),last=new Date(n.getFullYear(),n.getMonth
   el.classList.remove('hidden');if(sumForce&&!el.dataset.shown){el.dataset.shown=1;setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'center'}),400)}}
 
 /* ---------- Inversiones (solo lectura, precios en vivo) ---------- */
+Object.assign(TR,{
+"tk_close":["Cerrar","Close","Затвори"],
+"div_ig":["A partes iguales","Equal shares","Поравно"],"div_dist":["Mi parte es distinta","My share is different","Моят дял е различен"],"div_yo":["Yo pago (€)","I pay (€)","Аз плащам (€)"],
+"div_queda":["Queda para los demás","Left for the others","Остава за другите"],"div_otros":["Cada uno de los otros {n} paga","Each of the other {n} pays","Всеки от другите {n} плаща"],"div_otra":["La otra persona paga","The other person pays","Другият плаща"],
+"div_menos":["{t} − {r} de los demás","{t} − {r} from the others","{t} − {r} от другите"],"div_err":["Tu parte no puede ser mayor que el total ({v}).","Your share can't be more than the total ({v}).","Твоят дял не може да е повече от общата сума ({v})."],
+"env_btn":["Enviar a cada uno su parte","Send everyone their share","Изпрати на всеки дела му"],"env_t":["Enviar a cada uno su parte","Send everyone their share","Изпрати на всеки дела му"],
+"env_sub":["{s} · {t} entre {n} · tú pagas {p}","{s} · {t} between {n} · you pay {p}","{s} · {t} на {n} · ти плащаш {p}"],"env_1":["1. ¿A quién?","1. Who to?","1. На кого?"],"env_2":["2. ¿Qué le mandas?","2. What do you send?","2. Какво изпращаш?"],"env_3":["3. Así lo recibe","3. What they get","3. Така го получава"],
+"env_foto":["Foto del ticket","Receipt photo","Снимка"],"env_corto":["Mensaje corto","Short message","Кратко"],"env_prod":["Con productos","With items","С продукти"],
+"env_bz":["Añadir mi Bizum","Add my Bizum","Добави моя Bizum"],"env_tel":["Tu teléfono","Your phone","Твоят телефон"],"env_otro":["Otro","Other","Друго"],"env_env":["Enviar","Send","Изпрати"],"env_asunto":["Tu parte de {s}","Your share of {s}","Твоят дял от {s}"],"env_nota":["La foto se abre en el menú de compartir del móvil: elige ahí la app.","The photo opens in your phone's share menu: pick the app there.","Снимката се отваря в менюто за споделяне: избери приложението там."],"env_prep":["Preparando…","Preparing…","Подготвям…"],
+"env_per":["Persona {n}","Person {n}","Човек {n}"],"env_hola":["¡Hola, {n}!","Hi {n}!","Здравей, {n}!"],"env_hola0":["¡Hola!","Hi!","Здравей!"],
+"env_m":["Hemos dividido la cuenta de {s} del {f}.","We split the {s} bill from {f}.","Разделихме сметката от {s} на {f}."],"env_m_foto":["Te paso el ticket de {s} del {f}. Tu parte: {p}.","Here is the {s} receipt from {f}. Your share: {p}.","Пращам ти бележката от {s} на {f}. Твоят дял: {p}."],
+"env_m_tot":["Total: {t} entre {n}\nTu parte: {p}","Total: {t} between {n}\nYour share: {p}","Общо: {t} на {n}\nТвоят дял: {p}"],"env_m_bz":["Puedes hacerme un Bizum al {n}.","You can send me a Bizum to {n}.","Можеш да ми пратиш Bizum на {n}."],
+"env_baja":["Foto descargada: ya puedes adjuntarla donde quieras.","Photo downloaded: you can attach it anywhere.","Снимката е изтеглена: можеш да я прикачиш."],"env_copia":["Mensaje copiado: pégalo donde quieras.","Message copied: paste it anywhere.","Съобщението е копирано."],"env_nocopia":["No se pudo copiar el mensaje.","Could not copy the message.","Неуспешно копиране."]});
 Object.assign(TR,{"tab_inv": ["Inversiones", "Investments", "Инвестиции"], "inv_nota": ["Solo lectura: ves cómo van tus inversiones, no se compra ni vende nada.", "Read-only: see how your investments are doing; nothing is bought or sold.", "Само за преглед: виждаш как вървят инвестициите ти, нищо не се купува или продава."], "add_inv": ["Añadir posición", "Add position", "Добави позиция"], "inv_new": ["Nueva posición", "New position", "Нова позиция"], "inv_edit": ["Editar posición", "Edit position", "Редакция на позиция"], "th_activo": ["Activo", "Asset", "Актив"], "th_cant": ["Cantidad", "Amount", "Количество"], "th_precio": ["Precio", "Price", "Цена"], "th_valor": ["Valor", "Value", "Стойност"], "th_gp": ["Ganancia", "Gain/loss", "Печалба"], "th_hoy": ["Hoy", "Today", "Днес"], "tipo_cripto": ["Cripto", "Crypto", "Крипто"], "tipo_accion": ["Acción", "Stock", "Акция"], "tipo_divisa": ["Forex (divisa)", "Forex (currency)", "Валута"], "f_tipo": ["Tipo", "Type", "Тип"], "f_simbolo": ["Símbolo (BTC, AAPL, USD…)", "Symbol (BTC, AAPL, USD…)", "Символ (BTC, AAPL, USD…)"], "f_cant": ["Cantidad", "Amount", "Количество"], "f_pcompra": ["Precio de compra en € por unidad (opcional)", "Buy price in € per unit (optional)", "Цена на покупка в € за единица (по избор)"], "f_broker": ["Broker o cuenta (opcional)", "Broker or account (optional)", "Брокер или сметка (по избор)"], "f_moneda": ["Moneda de la cotización", "Quote currency", "Валута на котировката"], "f_pmanual": ["Precio actual manual (opcional)", "Manual current price (optional)", "Текуща цена ръчно (по избор)"], "inv_live": ["En vivo", "Live", "На живо"], "inv_upd": ["Actualizado a las {h}", "Updated at {h}", "Обновено в {h}"], "inv_off": ["Sin conexión con los precios: se muestran los últimos conocidos.", "No connection to prices: showing the latest known.", "Няма връзка с цените: показват се последните известни."], "inv_sin_precio": ["sin precio", "no price", "без цена"], "inv_vacio": ["Todavía no hay posiciones. Añade la primera con el botón de arriba.", "No positions yet. Add the first one with the button above.", "Още няма позиции. Добави първата с бутона отгоре."], "inv_valor": ["Valor total", "Total value", "Обща стойност"], "inv_invertido": ["Invertido", "Invested", "Инвестирано"], "inv_gp": ["Ganancia / pérdida", "Gain / loss", "Печалба / загуба"], "inv_hoy": ["Hoy", "Today", "Днес"], "h_broker": ["Por broker o cuenta", "By broker or account", "По брокер или сметка"], "sin_broker": ["Sin broker", "No broker", "Без брокер"], "h_finnhub": ["Precios de acciones", "Stock prices", "Цени на акции"], "finnhub_txt": ["Para ver las acciones en vivo, pega tu clave gratuita de finnhub.io. Se guarda solo en este dispositivo. Sin clave se usa el precio manual.", "To see stocks live, paste your free key from finnhub.io. It is stored only on this device. Without a key, the manual price is used.", "За акции на живо постави безплатния си ключ от finnhub.io. Съхранява се само на това устройство. Без ключ се ползва ръчната цена."], "finnhub_ph": ["Clave de Finnhub", "Finnhub key", "Ключ от Finnhub"], "inv_fx_nota": ["Las divisas usan el cambio diario del BCE, no es tiempo real. Cripto en vivo desde Binance.", "Currencies use the ECB daily rate, not real time. Crypto is live from Binance.", "Валутите ползват дневния курс на ЕЦБ, не е в реално време. Крипто е на живо от Binance."], "ask_borrar_inv": ["¿Borrar {n}?", "Delete {n}?", "Да изтрия ли {n}?"]});
 const KP='mis-gastos-precios',KFX='mis-gastos-fx',KFH='mis-gastos-finnhub';
 const fhKey=()=>store.get(KFH)||(S&&S.finnhub)||'';
@@ -1837,7 +1939,7 @@ invPane(['cartera','watch','conectar'].includes(store.get('mis-gastos-invtab'))?
 (function(){const nav=$('#nav'),hdr=nav.parentNode,av=$('#avatar'),mq=matchMedia('(max-width:600px)');
   const place=()=>{if(mq.matches){if(nav.parentNode!==document.body)document.body.appendChild(nav)}else if(nav.parentNode!==hdr)hdr.appendChild(nav)};
   place();mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place)})();
-const APP_V='115';$('#ver').textContent='v'+APP_V;
+const APP_V='116';$('#ver').textContent='v'+APP_V;
 $('#a-pass-eye').onclick=e=>{const i=$('#a-pass'),b=e.currentTarget,on=i.type==='password';i.type=on?'text':'password';b.classList.toggle('on',on);b.dataset.it=on?'hide_pass':'show_pass';b.title=b.ariaLabel=t(b.dataset.it);i.focus()};
 /* ---------- Avisos de pagos (notificaciones push) ---------- */
 const PUSH_API='https://personal-balance-web-778378922815.europe-west1.run.app/api/push/';
@@ -2917,7 +3019,7 @@ if('serviceWorker' in navigator){
 </script>
 <script>window.PB_AGENT={api:'https://personal-balance-web-778378922815.europe-west1.run.app/api/agent',getToken:()=>window.__pbTok?window.__pbTok():null}</script>
 <script src="https://personal-balance-web-778378922815.europe-west1.run.app/static/agent.js" defer></script>
-<script src="https://personal-balance-web-778378922815.europe-west1.run.app/static/scan.js?v=78" defer></script>
+<script src="https://personal-balance-web-778378922815.europe-west1.run.app/static/scan.js?v=79" defer></script>
 <div id="inst" class="inst hidden" role="dialog" aria-live="polite">
   <button class="inst-x" id="inst-x" aria-label="Cerrar">×</button>
   <div class="inst-row"><img src="icon-192.png" alt="" class="inst-ic"><div><b id="inst-t"></b><div class="inst-b" id="inst-b"></div></div></div>
