@@ -2039,6 +2039,11 @@
     "With {a} a month you already get there! 🎉",
     "С {a} на месец вече стигаш! 🎉"
   ],
+  "ic_lim": [
+    "Tiene que estar entre {a} y {b}.",
+    "It has to be between {a} and {b}.",
+    "Трябва да е между {a} и {b}."
+  ],
   "ic_aviso": [
     "Es una simulación, no una promesa. La rentabilidad real cambia cada año.",
     "This is a simulation, not a promise. Real returns change every year.",

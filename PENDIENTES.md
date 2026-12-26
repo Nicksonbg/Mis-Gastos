@@ -3,7 +3,7 @@
 Lista de tareas del proyecto. Copia de la que está en el documento "Personal Balance"
 (versión oficial y al día). "Niko" = solo la puede hacer él, en su iPhone o en sus cuentas.
 
-App v117 · web-95.
+App v118 · web-96.
 
 ## Antes de lanzar la app (seguridad)
 
@@ -34,6 +34,7 @@ App v117 · web-95.
 
 ## Hecho (desde la v50)
 
+- [x] (2026-12-26, v118 · web-96) Interés: **tocar una cantidad para escribirla exacta**, con céntimos y por encima del tope de la barra. En la app y en la web.
 - [x] (2026-12-25, v117) Quien recibe su parte: **QR en el ticket y enlace en el mensaje**. Sin la app, ve su parte y cómo descargarla; con la app, le pregunta si quiere añadirla a su día a día.
 - [x] (2026-12-25, v116) Dividir un gasto: opción **Mi parte es distinta** (el resto se reparte entre los demás, al céntimo) y **enviar a cada uno su parte** (foto del ticket, mensaje corto o con productos; WhatsApp, e-mail, Telegram u otro; Bizum opcional).
 - [x] (2026-12-25, v115) Ticket dividido: sello rojo grande, «Tu parte proporcional» en una línea y textos largos sin pisar los precios.

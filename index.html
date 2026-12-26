@@ -317,6 +317,10 @@ header .sync{display:inline;font-weight:500;letter-spacing:0}
 .ic-row{margin:4px 0 14px}.ic-row:last-child{margin-bottom:2px}
 .ic-lab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;color:var(--muted);margin-bottom:6px}
 .ic-val{font-family:"DM Mono",ui-monospace,monospace;color:var(--text);font-size:16px;white-space:nowrap}
+.ic-val[role=button]{cursor:pointer;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:7px 11px;min-height:38px;touch-action:manipulation}.ic-val[role=button]::after{content:"";width:13px;height:13px;flex:none;background:var(--muted);-webkit-mask:var(--ic-lapiz) center/contain no-repeat;mask:var(--ic-lapiz) center/contain no-repeat}
+#tab-interes{--ic-lapiz:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z'/%3E%3C/svg%3E")}
+.ic-ed{display:inline-flex;align-items:center;gap:6px;color:var(--text);font-weight:600}.ic-ed input{width:122px;height:38px;margin:0;text-align:right;font:inherit;font-size:17px;font-weight:600;border:1.5px solid var(--accent);border-radius:10px;background:var(--bg);color:var(--text);padding:0 10px;outline:0}
+.ic-lab>span:has(>.ic-src){display:flex;flex-direction:column;align-items:flex-end;gap:4px}.ic-lab>span:has(>.ic-src) .ic-src{margin:0;white-space:nowrap}.ic-lab:has([role=button]),.ic-lab:has(.ic-ed){align-items:center}
 .ic-src{font-size:11px;color:var(--accent);font-weight:600;margin-left:6px}
 #tab-interes input[type=range]{width:100%;accent-color:var(--accent)}
 .ic-chips{display:flex;gap:6px}
@@ -1811,7 +1815,7 @@ function renderSum(){const n=new Date(),last=new Date(n.getFullYear(),n.getMonth
 
 /* ---------- Inversiones (solo lectura, precios en vivo) ---------- */
 Object.assign(TR,{
-"tk_close":["Cerrar","Close","Затвори"],
+"tk_close":["Cerrar","Close","Затвори"],"ic_lim":["Tiene que estar entre {a} y {b}.","It has to be between {a} and {b}.","Трябва да е между {a} и {b}."],
 "env_m_lk":["Añádela a tus gastos o descarga la app aquí:","Add it to your expenses or get the app here:","Добави го в разходите си или изтегли приложението тук:"],"pt_scan":["Escanéame para añadirlo o descargar la app","Scan me to add it or get the app","Сканирай ме, за да го добавиш"],
 "pt_tuya":["Tu parte de la cuenta","Your share of the bill","Твоят дял от сметката"],"pt_preg":["¿Añadir a tu día a día?","Add to your day-to-day?","Да добавя ли в ежедневните?"],"pt_ya":["Ya lo tienes apuntado","You already have this one","Вече е записано"],"pt_de":["Tu parte de {t} entre {n}","Your share of {t} between {n}","Твоят дял от {t} на {n}"],
 "pt_app":["Apúntala en Personal Balance y controla tus gastos. Es gratis.","Save it in Personal Balance and keep track of your spending. It's free.","Запиши го в Personal Balance и следи разходите си. Безплатно е."],"pt_otro":["Escanéalo con otro móvil, o toca el botón en este.","Scan it with another phone, or tap the button on this one.","Сканирай с друг телефон или натисни бутона."],
@@ -1983,7 +1987,7 @@ invPane(['cartera','watch','conectar'].includes(store.get('mis-gastos-invtab'))?
 (function(){const nav=$('#nav'),hdr=nav.parentNode,av=$('#avatar'),mq=matchMedia('(max-width:600px)');
   const place=()=>{if(mq.matches){if(nav.parentNode!==document.body)document.body.appendChild(nav)}else if(nav.parentNode!==hdr)hdr.appendChild(nav)};
   place();mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place)})();
-const APP_V='117';$('#ver').textContent='v'+APP_V;
+const APP_V='118';$('#ver').textContent='v'+APP_V;
 $('#a-pass-eye').onclick=e=>{const i=$('#a-pass'),b=e.currentTarget,on=i.type==='password';i.type=on?'text':'password';b.classList.toggle('on',on);b.dataset.it=on?'hide_pass':'show_pass';b.title=b.ariaLabel=t(b.dataset.it);i.focus()};
 /* ---------- Avisos de pagos (notificaciones push) ---------- */
 const PUSH_API='https://personal-balance-web-778378922815.europe-west1.run.app/api/push/';
@@ -2082,6 +2086,7 @@ IC=Object.assign({m:200,y:20,p:null,r:1,f:0,u:0,real:false,gt:100000,gy:15,r2:1,
 const icSave=()=>store.set(IC_KEY,JSON.stringify(IC));
 const icEur=v=>fmtM(mon(),0).format(Math.round(+v||0));
 const icPct=v=>new Intl.NumberFormat(LANGS[lang].loc,{maximumFractionDigits:2}).format(v);
+const icEurX=v=>Number.isInteger(+v)?icEur(v):new Intl.NumberFormat(LANGS[lang].loc,{style:'currency',currency:mon(),currencyDisplay:'narrowSymbol',minimumFractionDigits:2,maximumFractionDigits:2}).format(+v);
 const icYears=n=>t(n===1?'ic_n1':'ic_nn',{n});
 function icInv(){if(!invOn())return 0;let V=0;(S.inversiones||[]).forEach(i=>{try{const c=invCalc(i);if(c.val!=null)V+=c.val}catch(e){}});return Math.round(V/100)*100}
 function icSim({m,y,p,r,fee=0,up=0}){const i=Math.pow(1+r-fee,1/12)-1;let bal=p,put=p,cuota=m;const serie=[{bal,put}];
@@ -2095,7 +2100,7 @@ function icChart(serie,real){const W=360,H=150,L=4,B=18,T=8,n=serie.length-1,def
     `<line x1="${L}" x2="${W-4}" y1="${H-B}" y2="${H-B}" stroke="var(--line)"/><text x="${L}" y="${H-4}">${t('ic_hoy')}</text><text x="${W-4}" y="${H-4}" text-anchor="end">${t('ic_ano',{n})}</text>`}
 function icRender(){if(!$('#tab-interes'))return;
   const inv=icInv(),useInv=IC.p==null;const p=useInv?inv:IC.p;
-  $('#ic-m').value=IC.m;$('#ic-y').value=IC.y;$('#ic-p').max=Math.max(200000,Math.ceil(p/10000)*10000);$('#ic-p').value=p;
+  $('#ic-m').max=Math.max(3000,Math.ceil(IC.m/1000)*1000);$('#ic-m').value=IC.m;$('#ic-y').value=IC.y;$('#ic-p').max=Math.max(200000,Math.ceil(p/10000)*10000);$('#ic-p').value=p;
   $('#ic-f').value=IC.f;$('#ic-u').value=IC.u;$('#ic-real').checked=IC.real;$('#ic-gy').value=IC.gy;
   if(document.activeElement!==$('#ic-gt'))$('#ic-gt').value=new Intl.NumberFormat(LANGS[lang].loc).format(IC.gt);
   icChips('ic-risk',IC.r);icChips('ic-risk2',IC.r2);
@@ -2104,7 +2109,7 @@ function icRender(){if(!$('#tab-interes'))return;
   $('#ic-hint').innerHTML=useInv&&inv>0?t('ic_hint_inv',{x:icEur(inv)}):t('ic_hint');
   $('#ic-sp').style.display=useInv&&inv>0?'':'none';
   const m=IC.m,y=IC.y,r=IC_RATES[IC.r],fee=IC.f/100,up=IC.u/100,real=IC.real;
-  $('#ic-vm').textContent=icEur(m);$('#ic-vy').textContent=icYears(y);$('#ic-vp').textContent=icEur(p);
+  $('#ic-vm').textContent=icEurX(m);$('#ic-vy').textContent=icYears(y);$('#ic-vp').textContent=icEurX(p);
   $('#ic-vf').textContent=icPct(IC.f)+' %';$('#ic-vu').textContent=icPct(IC.u)+' %';
   const s=icSim({m,y,p,r,fee,up}),k=real?1/Math.pow(1+IC_INFL,y):1,tot=s.bal*k,put=Math.min(s.put*k,tot),gain=Math.max(tot-put,0);
   $('#ic-bigk').textContent=t('ic_tendras',{y:icYears(y)})+(real?t('ic_hoy_suf'):'');
@@ -2125,6 +2130,22 @@ function icRender(){if(!$('#tab-interes'))return;
   $('#ic-risk').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set('r',+b.dataset.k)});
   $('#ic-risk2').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set('r2',+b.dataset.k)});
   $('#ic-seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set('tab',b.dataset.ic)})})();
+/* Tocar una cantidad para escribirla exacta. El deslizador sigue igual; aquí no hay saltos de 10 en 10 ni de 100 en 100. */
+// «1.250,50», «1250.5» o «1,250.50»: se entiende el número se escriba como se escriba
+function icNum(x){let v=String(x).replace(/[^\d.,]/g,'');if(!/\d/.test(v))return null;const c=v.lastIndexOf(','),d=v.lastIndexOf('.');
+  if(c>=0&&d>=0)v=c>d?v.replace(/\./g,'').replace(',','.'):v.replace(/,/g,'');
+  else if(c>=0||d>=0){const q=c>=0?',':'.',mil=new Intl.NumberFormat(LANGS[lang].loc).format(1234567).includes(q)||v.split(q).length>2;v=mil&&new RegExp('^[1-9]\\d{0,2}(\\'+q+'\\d{3})+$').test(v)?v.split(q).join(''):v.replace(q,'.')}
+  const n=parseFloat(v);return isFinite(n)?n:null}
+const IC_ED={vm:['m',0,1e5,2],vy:['y',1,50,0],vp:['p',0,1e8,2],vf:['f',0,10,2],vu:['u',0,20,2],vgy:['gy',1,50,0]};
+Object.entries(IC_ED).forEach(([id,[k,min,max,dec]])=>{const el=$('#ic-'+id);el.setAttribute('role','button');el.tabIndex=0;
+  const abre=()=>{if(el.hidden)return;const antes=IC[k],ini=k==='p'&&IC.p==null?icInv():IC[k],un=k==='y'||k==='gy'?'':k==='f'||k==='u'?'%':(fmtM(mon(),0).formatToParts(1).find(x=>x.type==='currency')||{}).value||'';
+    const w=document.createElement('span');w.className='ic-ed';w.innerHTML='<input type="text" autocomplete="off" enterkeyhint="done" maxlength="14"><span></span>';const i=w.firstChild;w.lastChild.textContent=un;i.inputMode=dec?'decimal':'numeric';
+    i.setAttribute('aria-label',el.closest('.ic-lab').firstElementChild.textContent);i.value=new Intl.NumberFormat(LANGS[lang].loc,{useGrouping:false,maximumFractionDigits:2}).format(ini);
+    el.hidden=true;el.style.display='none';el.after(w);i.focus();i.select();let fin=false;
+    i.oninput=()=>{const n=icNum(i.value);IC[k]=n==null?antes:Math.min(max,Math.max(min,+n.toFixed(dec)));icSave();icRender()};
+    const cierra=()=>{if(fin)return;fin=true;const n=icNum(i.value);w.remove();el.hidden=false;el.style.display='';if(n!=null&&(n>max||n<min))pbToast(t('ic_lim',{a:icPct(min),b:new Intl.NumberFormat(LANGS[lang].loc).format(max)}));icRender()};
+    i.onblur=cierra;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();i.blur()}else if(e.key==='Escape'){IC[k]=antes;icSave();i.value='';i.blur()}}};
+  el.onclick=abre;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abre()}}});
 const NEW_IC_KEY='mis-gastos-visto-interes';
 (function(){const b=$('#nav-new-interes');if(b&&!store.get(NEW_IC_KEY))b.classList.remove('hidden')})();
 function showTab(n){document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===n));
